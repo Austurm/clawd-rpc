@@ -4,7 +4,7 @@ Shows what Claude Code is doing on your Discord profile, with one of 129 pixel a
 
 ![A Discord status card cycling through Thinking, Reading files, Running tests, Tests passing, Pushing and Finished a task](assets/banner.gif)
 
-[Set it up](#set-it-up) or [see every animation and when it shows](https://austurm.github.io/clawd-rpc/).
+[Set it up](#set-it-up) or [try it in your browser](https://austurm.github.io/clawd-rpc/) first, with every animation and when it shows.
 
 ## How it works
 
@@ -17,25 +17,22 @@ Claude Code runs a small hook on each action. The hook tells a background Node p
 - Node.js from [nodejs.org](https://nodejs.org), LTS version.
 - Claude Code installed and working.
 
-### 1. Download the program
-1. On this page, click **Code → Download ZIP** and unzip it.
-2. Move the `app` folder somewhere permanent, for example `Documents\clawd-rpc`. Claude Code runs it from there, so don't delete or move it later.
+### 1. Install it
+Open a terminal and run these two commands:
 
-`app/config.json` already points at a shared Discord application called Clawding, so your status reads "Playing Clawding". To show your own name instead, create an application at [discord.com/developers/applications](https://discord.com/developers/applications) and put its **Application ID** in `clientId`.
-
-### 2. Install the hooks
-Open a terminal in the `app` folder and run:
-
-```powershell
-node setup.js
+```
+claude plugin marketplace add Austurm/clawd-rpc
+```
+```
+claude plugin install clawd-rpc@clawd-rpc
 ```
 
-This adds Clawd's hooks to your Claude Code settings (`~/.claude/settings.json`) and saves the previous version as `settings.json.bak`. Running it again is safe and won't add duplicates.
+No `claude` command in your terminal, or want your own app name? Use the [manual install](#manual-install) instead. Use one or the other, not both.
 
-### 3. Turn on activity sharing in Discord
+### 2. Turn on activity sharing in Discord
 Go to **Settings → Activity Privacy** and turn on **Share your detected activities**.
 
-### 4. Use Claude Code
+### 3. Use Claude Code
 Start a Claude Code session. Clawd appears on your status within a few seconds. It changes with what Claude is doing:
 - Reading, writing or searching code
 - Running commands, tests, git or installs
@@ -44,13 +41,30 @@ Start a Claude Code session. Clawd appears on your status within a few seconds. 
 
 When you close Claude Code, the status clears within a few seconds.
 
+## Manual install
+
+1. On this page, click **Code → Download ZIP** and unzip it.
+2. Move the `app` folder somewhere permanent, for example `Documents\clawd-rpc`. Claude Code runs it from there, so don't delete or move it later.
+
+`app/config.json` already points at a shared Discord application called Clawd, so your status reads "Playing Clawd". To show your own name instead, create an application at [discord.com/developers/applications](https://discord.com/developers/applications) and put its **Application ID** in `clientId`.
+
+Open a terminal in the `app` folder and run:
+
+```powershell
+node setup.js
+```
+
+This adds Clawd's hooks to your Claude Code settings (`~/.claude/settings.json`) and saves the previous version as `settings.json.bak`. Running it again is safe and won't add duplicates.
+
+Then continue with [turning on activity sharing](#2-turn-on-activity-sharing-in-discord).
+
 ## Troubleshooting
 
-- **Not sure what's wrong:** run `node clawd-rpc.js status` in the folder with `clawd-rpc.js`. It says whether Clawd is running, whether Discord is connected and what it last sent.
+- **Not sure what's wrong:** run `node clawd-rpc.js status` in the folder with `clawd-rpc.js` (for the plugin, `claude plugin list --json` shows the folder). It says whether Clawd is running, whether Discord is connected and what it last sent.
 - **Nothing shows:** make sure the Discord desktop app is open and activity sharing is on. If another program uses port 47123, Clawd can't start: set the environment variable `CLAWD_PORT` to another number, such as `47124`, and restart Claude Code.
 - **Blank picture:** Discord loads each GIF the first time it's needed, so a state can look blank briefly. It should fill in after a moment.
 - **Status stays after closing Claude:** Discord can take a few seconds to clear. On Windows, the Claude desktop app sitting in the tray counts as open. On Mac and Linux, or if Claude Code was installed through npm, the status clears after 10 minutes without Claude activity, because the closed-Claude check only finds the Windows app.
-- **Want to undo:** remove the Clawd entries from `~/.claude/settings.json`, or restore `settings.json.bak`.
+- **Want to undo:** run `claude plugin uninstall clawd-rpc@clawd-rpc`. If you used the manual install, remove the Clawd entries from `~/.claude/settings.json`, or restore `settings.json.bak`.
 
 ## Files
 

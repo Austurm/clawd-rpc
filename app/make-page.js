@@ -31,6 +31,16 @@ const tile = s => {
 const HERO = ['session-start', 'thinking', 'reading', 'writing', 'testing', 'tests-pass', 'git-commit', 'git-push', 'done', 'idle-walk']
   .filter(s => M[s]).map(s => ({ s, t: status(s) }));
 
+// The "try it" buttons: real Claude Code events, run through the real states.js in the visitor's browser.
+const TRY = [
+  ['Send a prompt', { hook_event_name: 'UserPromptSubmit', prompt: 'hi' }],
+  ['Edit a file', { hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: 'app.js' } }],
+  ['Read a PDF', { hook_event_name: 'PreToolUse', tool_name: 'Read', tool_input: { file_path: 'a.pdf' } }],
+  ['Search the web', { hook_event_name: 'PreToolUse', tool_name: 'WebSearch' }],
+  ['Start a subagent', { hook_event_name: 'PreToolUse', tool_name: 'Agent' }],
+  ['Finish', { hook_event_name: 'Stop' }],
+];
+
 const filters = ['all', 'used', 'idle', 'hidden'].map(g =>
   `<button type="button" data-filter="${g}" aria-pressed="${g === 'used'}">${g === 'all' ? 'Everything' : GROUPS[g][0]} <span>${g === 'all' ? all.length : count(g)}</span></button>`).join('');
 
@@ -77,6 +87,14 @@ h1{font:700 clamp(40px,6.4vw,76px)/1.02 Silkscreen,monospace;margin:0 0 20px;let
 .hero .status{display:block;font-size:17px;min-height:1.6em}
 .hero .time{display:block;margin-top:4px;font-size:14px;color:#3BA55C;font-variant-numeric:tabular-nums}
 
+.try{margin-top:20px}
+.try label{display:block;margin-bottom:8px}
+.try .row{display:flex;gap:8px}
+.try input{font:inherit;font-size:16px;flex:1;min-width:0;padding:8px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--text)}
+.try input::placeholder{color:var(--text-3)}
+.try button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px 16px;border-radius:var(--r);cursor:pointer;transition:background-color .15s ease}
+.try button:hover{background:var(--hover)}
+.try .events{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .bar{position:sticky;top:0;z-index:2;background:var(--page);padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bar button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px 16px;border-radius:var(--r);cursor:pointer;transition:background-color .15s ease,color .15s ease}
 .bar button:hover{background:var(--hover)}
@@ -121,10 +139,19 @@ picture{display:block}
     <a class="cta" href="https://github.com/Austurm/clawd-rpc#set-it-up">Set it up on your Discord</a>
     <p class="small">Free and open source. Needs the Discord desktop app and Node.js.</p>
   </div>
-  <div class="hero" aria-label="Example Discord status">
+  <div>
+  <div class="hero" role="group" aria-label="Example Discord status">
     <div class="playing">Playing</div>
     ${pic(HERO[0].s, 1, `id="hero-img" alt="Clawd animation for ${esc(HERO[0].t)}" width="512" height="170"`)}
     <strong>Clawd</strong><span class="status" id="hero-status">${esc(HERO[0].t)}</span><span class="time" id="hero-time">00:00 elapsed</span>
+  </div>
+  <form class="try" id="try">
+    <label for="cmd">Try it: type a command Claude might run, or pick something it does.</label>
+    <div class="row"><input id="cmd" placeholder="npm test" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Run</button></div>
+    <div class="events">${TRY.map(([t], i) => `<button type="button" data-try="${i}">${t}</button>`).join('')}</div>
+    <p class="small">Nothing really runs. This page uses the same code that picks your Discord status.</p>
+    <p class="sr-only" role="status" id="try-said"></p>
+  </form>
   </div>
 </header>
 
@@ -197,8 +224,22 @@ const HERO = ${JSON.stringify(HERO)};
 const img = document.getElementById('hero-img'), st = document.getElementById('hero-status'), tm = document.getElementById('hero-time');
 const t0 = Date.now();
 setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); tm.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + ' elapsed'; }, 1000);
-let hi = 0;
-setInterval(() => { if (paused) return; hi = (hi + 1) % HERO.length; art(img.parentElement, HERO[hi].s + '-1'); img.alt = 'Clawd animation for ' + HERO[hi].t; st.textContent = HERO[hi].t; }, 4000);
+let hi = 0, trying = false;
+setInterval(() => { if (paused || trying) return; hi = (hi + 1) % HERO.length; art(img.parentElement, HERO[hi].s + '-1'); img.alt = 'Clawd animation for ' + HERO[hi].t; st.textContent = HERO[hi].t; }, 4000);
+
+// Try it: the program's own states.js, inlined when this page is built.
+const { stateFor, LABEL } = (() => { const module = {}, require = () => ({ basename: p => p.split('/').pop() });
+${fs.readFileSync(path.join(__dirname, 'states.js'), 'utf8')}
+return module.exports; })();
+const COUNT = ${JSON.stringify(Object.fromEntries(Object.keys(LABEL).map(s => [s, M[s]])))}, TRY = ${JSON.stringify(TRY.map(t => t[1]))};
+function show(e) {
+  const s = stateFor(e); trying = true; // the visitor is driving now: stop the example session
+  art(img.parentElement, s + '-' + (1 + Math.floor(Math.random() * COUNT[s])));
+  img.alt = 'Clawd animation for ' + LABEL[s]; st.textContent = LABEL[s]; document.getElementById('try-said').textContent = 'Status: ' + LABEL[s];
+}
+document.getElementById('try').addEventListener('submit', e => { e.preventDefault();
+  const c = document.getElementById('cmd'); show({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: c.value.trim() || c.placeholder } }); });
+document.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', () => show(TRY[b.dataset.try])));
 </script>
 </body>
 </html>

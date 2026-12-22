@@ -41,6 +41,14 @@ h1{font:700 clamp(40px,6.4vw,76px)/1.02 Silkscreen,monospace;margin:0 0 20px;let
 .hero .status{display:block;font-size:17px;min-height:1.6em}
 .hero .time{display:block;margin-top:4px;font-size:14px;color:#3BA55C;font-variant-numeric:tabular-nums}
 
+.try{margin-top:20px}
+.try label{display:block;margin-bottom:8px}
+.try .row{display:flex;gap:8px}
+.try input{font:inherit;font-size:16px;flex:1;min-width:0;padding:8px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--text)}
+.try input::placeholder{color:var(--text-3)}
+.try button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px 16px;border-radius:var(--r);cursor:pointer;transition:background-color .15s ease}
+.try button:hover{background:var(--hover)}
+.try .events{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .bar{position:sticky;top:0;z-index:2;background:var(--page);padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bar button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px 16px;border-radius:var(--r);cursor:pointer;transition:background-color .15s ease,color .15s ease}
 .bar button:hover{background:var(--hover)}
@@ -85,10 +93,19 @@ picture{display:block}
     <a class="cta" href="https://github.com/Austurm/clawd-rpc#set-it-up">Set it up on your Discord</a>
     <p class="small">Free and open source. Needs the Discord desktop app and Node.js.</p>
   </div>
-  <div class="hero" aria-label="Example Discord status">
+  <div>
+  <div class="hero" role="group" aria-label="Example Discord status">
     <div class="playing">Playing</div>
     <picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/session-start-1.png"><img id="hero-img" alt="Clawd animation for Starting a session" width="512" height="170" src="v3/session-start-1.gif"></picture>
     <strong>Clawd</strong><span class="status" id="hero-status">Starting a session</span><span class="time" id="hero-time">00:00 elapsed</span>
+  </div>
+  <form class="try" id="try">
+    <label for="cmd">Try it: type a command Claude might run, or pick something it does.</label>
+    <div class="row"><input id="cmd" placeholder="npm test" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Run</button></div>
+    <div class="events"><button type="button" data-try="0">Send a prompt</button><button type="button" data-try="1">Edit a file</button><button type="button" data-try="2">Read a PDF</button><button type="button" data-try="3">Search the web</button><button type="button" data-try="4">Start a subagent</button><button type="button" data-try="5">Finish</button></div>
+    <p class="small">Nothing really runs. This page uses the same code that picks your Discord status.</p>
+    <p class="sr-only" role="status" id="try-said"></p>
+  </form>
   </div>
 </header>
 
@@ -676,8 +693,208 @@ const HERO = [{"s":"session-start","t":"Starting a session"},{"s":"thinking","t"
 const img = document.getElementById('hero-img'), st = document.getElementById('hero-status'), tm = document.getElementById('hero-time');
 const t0 = Date.now();
 setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); tm.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + ' elapsed'; }, 1000);
-let hi = 0;
-setInterval(() => { if (paused) return; hi = (hi + 1) % HERO.length; art(img.parentElement, HERO[hi].s + '-1'); img.alt = 'Clawd animation for ' + HERO[hi].t; st.textContent = HERO[hi].t; }, 4000);
+let hi = 0, trying = false;
+setInterval(() => { if (paused || trying) return; hi = (hi + 1) % HERO.length; art(img.parentElement, HERO[hi].s + '-1'); img.alt = 'Clawd animation for ' + HERO[hi].t; st.textContent = HERO[hi].t; }, 4000);
+
+// Try it: the program's own states.js, inlined when this page is built.
+const { stateFor, LABEL } = (() => { const module = {}, require = () => ({ basename: p => p.split('/').pop() });
+// Maps a Claude Code hook event to a Clawd animation. Every GIF is in exactly one group:
+//   USED   - has a simple trigger below (and a label shown on Discord)
+//   IDLE   - plays in the idle shuffle after Claude finishes
+//   HIDDEN - doesn't fit anything, never shown
+const path = require('path');
+
+const LABEL = {
+  // session
+  'session-start': 'Starting a session', resume: 'Resuming a session', clear: 'Fresh context', done: 'Finished a task',
+  thinking: 'Thinking…', 'night-owl': 'Coding late at night', interrupt: 'Interrupted',
+  compacting: 'Compacting context', 'auto-compact': 'Auto-compacting context', 'model-switch': 'Switching models',
+  'fast-mode': 'Fast mode', rewind: 'Rewinding', login: 'Logging in',
+  // shell commands
+  bash: 'Running commands', 'background-task': 'Running a background task', git: 'Using git',
+  'git-commit': 'Committing', 'git-push': 'Pushing', 'git-pr': 'Opening a pull request', 'merge-conflict': 'Resolving merge conflicts',
+  'ci-pipeline': 'Checking CI', testing: 'Running tests', 'tests-pass': 'Tests passing', lint: 'Linting', build: 'Building',
+  deploy: 'Deploying', container: 'Wrangling containers', database: 'Querying a database', download: 'Downloading',
+  'api-request': 'Calling an API', benchmark: 'Benchmarking', security: 'Security check', 'code-review': 'Reviewing code',
+  // files and tools
+  reading: 'Reading files', 'docs-read': 'Reading docs', pdf: 'Reading a PDF', excel: 'Reading a spreadsheet',
+  powerpoint: 'Reading slides', video: 'Looking at a video', 'paste-image': 'Looking at an image', writing: 'Writing code',
+  'memory-write': 'Updating memory', search: 'Searching the web', 'web-fetch': 'Fetching the web', browser: 'Browsing',
+  screenshot: 'Taking a screenshot', tools: 'Using tools', skills: 'Using a skill', 'todo-list': 'Planning tasks',
+  'mode-plan': 'Planning', 'scheduled-task': 'Scheduling a task', 'agent-spawn': 'Spawning a subagent',
+  'agent-report': 'Subagent reporting back', agent: 'Subagent working', agents: 'Running subagents', 'agent-merge': 'Merging subagent results', ask: 'Asking you a question', permission: 'Waiting for permission',
+  // problems
+  'tool-failure': 'Tool failed', 'stop-failure': 'Hit an error', overloaded: 'API overloaded',
+  'limit-5h': 'Hit the usage limit', 'limit-api-cost': 'Hit the spending limit', cwd: 'Changing folders',
+};
+
+const IDLE = [
+  'idle', 'idle-book', 'idle-chat', 'idle-coffee', 'idle-doze', 'idle-fall', 'idle-heart', 'idle-juggle', 'idle-look',
+  'idle-swag', 'idle-walk', 'idle-yawn',
+  'radio', 'dj', 'disco',                                                             // music
+  'sunny', 'partly-cloudy', 'cloudy', 'rain', 'snow', 'thunder', 'hurricane',          // weather
+  'celebrate', 'teammate-idle',
+];
+
+const HIDDEN = [
+  'effort-low', 'effort-medium', 'effort-high', 'effort-xhigh', 'effort-max', 'effort-adaptive', 'effort-ultrathink',
+  'mode-default', 'mode-edit', 'mode-auto', 'mode-sandbox',
+  'context-empty', 'context-quarter', 'context-half', 'context-three-quarters', 'context-full',
+  'multitasking', 'handoff', 'ide-connected',
+  'right', 'sorry', 'great-question', 'lets-look', 'proceed', 'thinking-aloud',
+  'crash', 'offline', 'limit-7d', 'new-mail', 'update-available',
+  'hello', 'session-end', 'prompt', 'voice-input', 'debug', 'learned', 'tutorial', 'legal', 'trading',
+  'overworked', 'friday-deploy',
+];
+const isHidden = s => HIDDEN.includes(s);
+
+// ---- shell commands: only the program name and its first word count, per segment ----
+const RUNNER = /^(npx( --yes)?|bunx|pnpm (exec|dlx)|yarn dlx|uv run|poetry run|pipenv run|bundle exec|python3? -m|py -m)\s+/;
+const PM = '(npm|pnpm|yarn|bun)';
+const BASH_RULES = [
+  [/^(gh|gcloud) auth login\b|^(npm|pnpm|yarn|az|docker|vercel|netlify|firebase|heroku|fly|railway) login\b/, 'login'],
+  [new RegExp(`^(hyperfine|k6|wrk)\\b|^cargo bench\\b|^${PM} (run )?bench\\b`), 'benchmark'],
+  [new RegExp(`^${PM} audit\\b|^(pip-audit|gitleaks|trufflehog|snyk|semgrep|bandit|trivy)\\b|^cargo audit\\b`), 'security'],
+  [/^git (diff|show)\b|^gh pr (diff|view)\b/, 'code-review'],
+  [/^git commit\b/, 'git-commit'], [/^git push\b/, 'git-push'], [/^gh pr\b/, 'git-pr'], [/^gh (run|workflow)\b/, 'ci-pipeline'],
+  [/^git\b/, 'git'],
+  [new RegExp(`^(pytest|jest|vitest|mocha|phpunit|rspec|tox)\\b|^(go|cargo|dotnet|deno|bun) test\\b|^${PM} (run )?test(:\\S+)?\\b|^playwright test\\b|^make (test|check)\\b`), 'testing'],
+  [new RegExp(`^(eslint|prettier|ruff|flake8|pylint|biome|black|isort|mypy|pyright|gofmt|rustfmt|stylelint|rubocop)\\b|^cargo (clippy|fmt)\\b|^${PM} (run )?(lint|format)(:\\S+)?\\b`), 'lint'],
+  [new RegExp(`^(vercel|netlify|wrangler)\\b|^(fly|firebase|serverless) deploy\\b|^railway up\\b|^terraform apply\\b|^kubectl apply\\b|^${PM} (run )?deploy\\b`), 'deploy'],
+  [/^(docker|podman|kubectl|docker-compose|helm)\b/, 'container'],
+  [new RegExp(`^(tsc|webpack|make|gradle|gradlew|mvn|msbuild|cmake|ninja|bazel|build)\\b|^(cargo|dotnet|go|vite|next|bun) build\\b|^${PM} (run )?build(:\\S+)?\\b`), 'build'],
+  [/^(psql|mysql|sqlite3?|mongosh|redis-cli|prisma)\b/, 'database'],
+  [new RegExp(`^${PM} (i|install|add|ci)\\b|^(pip3?|uv|cargo|winget|brew|apt|apt-get|choco|composer|bundle) (install|add|require)\\b|^go get\\b|^dotnet restore\\b|^(wget|git clone)\\b`), 'download'],
+  [/^(curl|invoke-restmethod|invoke-webrequest|irm|iwr)\b/, 'api-request'],
+];
+function bashState(cmd, bg) {
+  // Drop heredoc bodies and blank out quoted text first, so `echo "a; git push"` doesn't count as a push.
+  for (const raw of cmd.replace(/((?<!<)<<-?\s*(['"]?)(\w+)\2[^\n]*)\n[\s\S]*?(\n\s*\3(?=\s|$)|$)/g, '$1').replace(/"[^"]*"|'[^']*'/g, '""').split(/&&|\|\||[;|\n]/)) {
+    const seg = raw.trim().replace(/^(\w+=\S*\s+)+/, '').replace(/^(sudo|time|env|exec)\s+/, '')
+      .replace(/^\.\/|^\S*[\\/](?=\S+\s|\S+$)/, '').toLowerCase().replace(/^(\S+)\.(exe|cmd|bat)\b/, '$1').replace(RUNNER, '')
+      .replace(/^git(\s+(-c\s+\S+|--\S+))+/, 'git'); // git -C dir -c key=value commit
+    for (const [re, state] of BASH_RULES) if (re.test(seg)) return state;
+  }
+  return bg ? 'background-task' : 'bash';
+}
+
+// "0 failed" is a pass; "2 failed", "FAIL src/x" or "FAILED" are not.
+function testsFailed(r) {
+  const out = typeof r === 'string' ? r : [r?.stdout, r?.stderr, r?.output].filter(Boolean).join('\n') || JSON.stringify(r || '');
+  return /\b[1-9]\d*\s+(failed|failing|failures?|errors?)\b/i.test(out) || /\bFAIL(ED)?\b/.test(out) || r?.interrupted === true;
+}
+
+function fileState(p, writing) {
+  const f = (p || '').toLowerCase();
+  if (writing) return /claude\.md$|[\\/]memory[\\/]/.test(f) ? 'memory-write' : 'writing';
+  if (f.endsWith('.pdf')) return 'pdf';
+  if (/\.(xlsx?|csv|tsv)$/.test(f)) return 'excel';
+  if (/\.(pptx?|key)$/.test(f)) return 'powerpoint';
+  if (/\.(mp4|mov|webm|mkv|avi)$/.test(f)) return 'video';
+  if (/\.(png|jpe?g|gif|webp|bmp)$/.test(f)) return 'paste-image';
+  if (/\.(md|mdx|rst|txt)$/.test(f) || /readme/.test(path.basename(f))) return 'docs-read';
+  return 'reading';
+}
+
+const TOOLS = {
+  Read: 'file', NotebookRead: 'file', Write: 'write', Edit: 'write', MultiEdit: 'write', NotebookEdit: 'write',
+  Grep: 'reading', Glob: 'reading', LS: 'reading', WebSearch: 'search', WebFetch: 'web-fetch',
+  Task: 'agent-spawn', Agent: 'agent-spawn', TodoWrite: 'todo-list', Skill: 'skills', AskUserQuestion: 'ask',
+  EnterPlanMode: 'mode-plan', ExitPlanMode: 'mode-plan', CronCreate: 'scheduled-task', ScheduleWakeup: 'scheduled-task',
+};
+function toolState(name = '', input = {}) {
+  if (name === 'Bash' || name === 'PowerShell') return bashState(input.command || '', input.run_in_background);
+  const t = TOOLS[name];
+  if (t === 'file') return fileState(input.file_path);
+  if (t === 'write') return fileState(input.file_path || input.notebook_path, true);
+  if (t) return t;
+  if (/screenshot/i.test(name) || /screenshot/.test(input.action || '')) return 'screenshot';
+  if (/browser|chrome|playwright|puppeteer/i.test(name)) return 'browser';
+  return 'tools';
+}
+
+const SLASH = { compact: 'compacting', clear: 'clear', resume: 'resume', model: 'model-switch', fast: 'fast-mode',
+  rewind: 'rewind', review: 'code-review', 'security-review': 'security', login: 'login' };
+function promptState(p = '') {
+  const cmd = (p.trim().match(/^\/([\w:-]+)/) || [])[1];
+  if (SLASH[cmd]) return SLASH[cmd];
+  return new Date().getHours() < 5 ? 'night-owl' : 'thinking';
+}
+
+function stateFor(e) {
+  switch (e.hook_event_name) {
+    case 'SessionStart': return { resume: 'resume', clear: 'clear', compact: 'compacting' }[e.source] || 'session-start';
+    case 'UserPromptSubmit': return promptState(e.prompt);
+    case 'PreToolUse': return toolState(e.tool_name, e.tool_input);
+    case 'PostToolUse': {
+      if (e.tool_name !== 'Bash' && e.tool_name !== 'PowerShell') return 'thinking';
+      const cmd = e.tool_input?.command || '';
+      if (bashState(cmd) === 'testing' && !e.tool_input.run_in_background && !testsFailed(e.tool_response)) return 'tests-pass';
+      if (/(^|&&|;)\s*git\b/.test(cmd) && /\bCONFLICT\b/.test(JSON.stringify(e.tool_response || ''))) return 'merge-conflict';
+      return 'thinking';
+    }
+    case 'PostToolUseFailure': return 'tool-failure';
+    case 'SubagentStop': return 'agent-report';
+    case 'Notification': return /permission/i.test(`${e.notification_type} ${e.message}`) ? 'permission'
+      : /idle|waiting for your input/i.test(`${e.notification_type} ${e.message}`) ? 'idle' : undefined;
+    case 'PreCompact': return e.trigger === 'auto' ? 'auto-compact' : 'compacting';
+    case 'Interrupt': return e.reason === 'rewind' ? 'rewind' : 'interrupt';
+    case 'Stop': return 'done';
+    case 'StopFailure': return { server_error: 'overloaded', rate_limit: 'limit-5h', billing_error: 'limit-api-cost' }[e.error] || 'stop-failure';
+    case 'CwdChanged': return 'cwd';
+    case 'PostModelSwitch': return 'model-switch';
+    case 'SessionEnd': return 'quit';
+  }
+}
+
+// Per session (session_id): its subagents and how many of its tools are still running.
+// Subagents: one busy shows 'agent', two or more 'agents', and when the last of several stops, 'agent-merge'.
+function makeTracker() {
+  const sessions = new Map();
+  const get = sid => sessions.get(sid) || sessions.set(sid, { agents: new Set(), peak: 0, running: 0, last: null, reset: 0 }).get(sid);
+  const track = m => {
+    const sid = m.sid ?? '', s = get(sid);
+    // Any way a reply or session ends resets that session, so nothing gets stuck (an error or Esc sends no Stop).
+    if (['Stop', 'StopFailure', 'Interrupt', 'SessionStart', 'SessionEnd'].includes(m.ev)) {
+      // A closed session stays as an empty entry, so a late event from it can't bring it back as busy.
+      Object.assign(s, { agents: new Set(), peak: 0, running: 0, last: null, reset: m.t || 0 });
+      return m.state;
+    }
+    if (m.t < s.reset) return; // hooks run in the background: this happened before the reply ended
+    if (m.ev === 'PreToolUse') s.running++;
+    if (m.ev === 'PostToolUse' || m.ev === 'PostToolUseFailure') s.running = Math.max(0, s.running - 1);
+    if (m.stale) return; // a late event still counts its tool, but must not change subagents or the status
+    let state = m.state;
+    if (m.ev === 'SubagentStop') {
+      // Claude Code's own helper agents (prompt suggestions, titles) also send SubagentStop after a reply.
+      // Only a subagent seen working counts, so they don't replace "Finished a task".
+      if (!s.agents.has(m.aid)) return;
+      s.agents.delete(m.aid);
+      if (!s.agents.size && s.peak >= 2) { s.peak = 0; state = 'agent-merge'; }
+    } else if (m.aid) { s.agents.add(m.aid); s.peak = Math.max(s.peak, s.agents.size); state = s.agents.size >= 2 ? 'agents' : 'agent'; }
+    if (s.running > 0) s.last = state;
+    return state;
+  };
+  // What another session is doing while one of its tools still runs (null: every session), so a finish elsewhere doesn't hide it.
+  track.busyElsewhere = sid => { for (const [k, s] of sessions) if (k !== sid && s.running > 0) return s.last; };
+  return track;
+}
+
+// States after which nothing more is coming (turn over, an error, a session just opened): the daemon goes idle after them.
+const SETTLES = ['done', 'idle', 'stop-failure', 'overloaded', 'limit-5h', 'limit-api-cost', 'session-start', 'resume', 'clear'];
+
+module.exports = { stateFor, LABEL, IDLE, HIDDEN, isHidden, makeTracker, SETTLES };
+
+return module.exports; })();
+const COUNT = {"session-start":2,"resume":2,"clear":2,"done":2,"thinking":6,"night-owl":2,"interrupt":1,"compacting":4,"auto-compact":2,"model-switch":2,"fast-mode":2,"rewind":2,"login":2,"bash":12,"background-task":2,"git":4,"git-commit":2,"git-push":2,"git-pr":2,"merge-conflict":2,"ci-pipeline":2,"testing":2,"tests-pass":2,"lint":2,"build":2,"deploy":2,"container":2,"database":2,"download":2,"api-request":3,"benchmark":2,"security":2,"code-review":2,"reading":6,"docs-read":2,"pdf":2,"excel":2,"powerpoint":2,"video":2,"paste-image":2,"writing":11,"memory-write":2,"search":4,"web-fetch":2,"browser":16,"screenshot":2,"tools":2,"skills":2,"todo-list":2,"mode-plan":2,"scheduled-task":2,"agent-spawn":2,"agent-report":2,"agent":4,"agents":7,"agent-merge":2,"ask":4,"permission":2,"tool-failure":2,"stop-failure":2,"overloaded":2,"limit-5h":2,"limit-api-cost":2,"cwd":2}, TRY = [{"hook_event_name":"UserPromptSubmit","prompt":"hi"},{"hook_event_name":"PreToolUse","tool_name":"Edit","tool_input":{"file_path":"app.js"}},{"hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_path":"a.pdf"}},{"hook_event_name":"PreToolUse","tool_name":"WebSearch"},{"hook_event_name":"PreToolUse","tool_name":"Agent"},{"hook_event_name":"Stop"}];
+function show(e) {
+  const s = stateFor(e); trying = true; // the visitor is driving now: stop the example session
+  art(img.parentElement, s + '-' + (1 + Math.floor(Math.random() * COUNT[s])));
+  img.alt = 'Clawd animation for ' + LABEL[s]; st.textContent = LABEL[s]; document.getElementById('try-said').textContent = 'Status: ' + LABEL[s];
+}
+document.getElementById('try').addEventListener('submit', e => { e.preventDefault();
+  const c = document.getElementById('cmd'); show({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: c.value.trim() || c.placeholder } }); });
+document.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', () => show(TRY[b.dataset.try])));
 </script>
 </body>
 </html>

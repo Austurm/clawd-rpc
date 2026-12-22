@@ -1,0 +1,11 @@
+{
+  "name": "clawd-rpc",
+  "description": "Shows what Claude Code is doing on your Discord status, with pixel animations of Clawd.",
+  "author": {
+    "name": "Austurm",
+    "url": "https://github.com/Austurm"
+  },
+  "homepage": "https://austurm.github.io/clawd-rpc/",
+  "repository": "https://github.com/Austurm/clawd-rpc",
+  "license": "MIT"
+}

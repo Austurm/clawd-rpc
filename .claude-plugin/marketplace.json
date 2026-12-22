@@ -1,0 +1,15 @@
+{
+  "name": "clawd-rpc",
+  "description": "Shows what Claude Code is doing on your Discord status, with pixel animations of Clawd.",
+  "owner": {
+    "name": "Austurm",
+    "url": "https://github.com/Austurm"
+  },
+  "plugins": [
+    {
+      "name": "clawd-rpc",
+      "description": "Shows what Claude Code is doing on your Discord status, with pixel animations of Clawd.",
+      "source": "./app"
+    }
+  ]
+}
