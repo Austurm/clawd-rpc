@@ -169,8 +169,8 @@ ${all.map(tile).join('\n')}
 </main>
 </div>
 <footer><div class="wrap">
-  <p>Animations from <a href="https://codechrisb.github.io/MyClawd/">MyClawd</a> by codechrisb, free to use for fun and non-commercial projects. The program (MIT License) and setup steps are on <a href="https://github.com/Austurm/clawd-rpc">GitHub</a>.</p>
-  <p>Clawd, Claude and Claude Code are trademarks of Anthropic. This is a fan project, not affiliated with or endorsed by Anthropic.</p>
+  <p>Animations from <a href="https://codechrisb.github.io/MyClawd/">MyClawd</a> by codechrisb, free to use for fun and non-commercial projects, and edited here to fit Discord. The program (MIT License) and setup steps are on <a href="https://github.com/Austurm/clawd-rpc">GitHub</a>.</p>
+  <p>Clawd, Claude and Claude Code are Anthropic\u2019s names and marks. This is a non-commercial fan project, not affiliated with, endorsed or sponsored by Anthropic. If Anthropic or codechrisb wants anything changed or removed, <a href="https://github.com/Austurm/clawd-rpc/issues">open an issue</a>.</p>
 </div></footer>
 
 <script>

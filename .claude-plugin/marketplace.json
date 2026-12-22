@@ -1,6 +1,6 @@
 {
   "name": "clawd-rpc",
-  "description": "Shows what Claude Code is doing on your Discord status, with pixel animations of Clawd.",
+  "description": "Shows what Claude Code is doing on your Discord status, with pixel animations of Clawd. Unofficial fan project, not affiliated with Anthropic.",
   "owner": {
     "name": "Austurm",
     "url": "https://github.com/Austurm"
@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "clawd-rpc",
-      "description": "Shows what Claude Code is doing on your Discord status, with pixel animations of Clawd.",
+      "description": "Shows what Claude Code is doing on your Discord status, with pixel animations of Clawd. Unofficial fan project, not affiliated with Anthropic.",
       "source": "./app"
     }
   ]

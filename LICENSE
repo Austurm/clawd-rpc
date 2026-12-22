@@ -2,8 +2,13 @@ MIT License
 
 Copyright (c) 2026 Austurm
 
-This license covers the code in the app/ folder only. The animations in v3/
-come from MyClawd (https://codechrisb.github.io/MyClawd/) and follow its terms.
+This license covers the code only: the app/ folder and the code of index.html.
+It does not cover:
+- The animations in v3/ and assets/. They are edited copies from MyClawd by
+  codechrisb (https://codechrisb.github.io/MyClawd/), free to use for fun and
+  non-commercial projects.
+- The fonts in fonts/, which are under the SIL Open Font License 1.1.
+- The names and marks Clawd, Claude and Claude Code, which are Anthropic's.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

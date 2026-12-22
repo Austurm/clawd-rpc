@@ -74,10 +74,10 @@ Then continue with [turning on activity sharing](#2-turn-on-activity-sharing-in-
 
 ## License
 
-The code in `app/` is under the [MIT License](LICENSE). The animations are not: they belong to MyClawd and follow its terms below.
+The code (`app/` and `index.html`) is under the [MIT License](LICENSE). The animations in `v3/` and `assets/` are not: they come from MyClawd and follow its terms below. The fonts are under the SIL Open Font License ([Atkinson Hyperlegible](fonts/OFL-atkinson.txt), [Silkscreen](fonts/OFL-silkscreen.txt)).
 
 ## Credits
 
-The animations come from [MyClawd](https://codechrisb.github.io/MyClawd/) by codechrisb, which describes them as free to use for fun and non-commercial projects.
+The animations come from [MyClawd](https://codechrisb.github.io/MyClawd/) by codechrisb, which describes them as free to use for fun and non-commercial projects. They were cropped, resized and re-encoded for Discord.
 
-Clawd, Claude and Claude Code are trademarks of Anthropic. This repository is a fan project and is not affiliated with, endorsed or sponsored by Anthropic.
+Clawd, Claude and Claude Code are Anthropic's names and marks. This is a non-commercial fan project, not affiliated with, endorsed or sponsored by Anthropic. If Anthropic or codechrisb wants anything changed or removed, [open an issue](https://github.com/Austurm/clawd-rpc/issues).
