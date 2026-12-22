@@ -68,10 +68,11 @@ const BASH_RULES = [
   [/^(curl|invoke-restmethod|invoke-webrequest|irm|iwr)\b/, 'api-request'],
 ];
 function bashState(cmd, bg) {
-  // Blank out quoted text first, so `echo "a; git push"` doesn't count as a push.
-  for (const raw of cmd.replace(/"[^"]*"|'[^']*'/g, '""').split(/&&|\|\||[;|\n]/)) {
+  // Drop heredoc bodies and blank out quoted text first, so `echo "a; git push"` doesn't count as a push.
+  for (const raw of cmd.replace(/((?<!<)<<-?\s*(['"]?)(\w+)\2[^\n]*)\n[\s\S]*?(\n\s*\3(?=\s|$)|$)/g, '$1').replace(/"[^"]*"|'[^']*'/g, '""').split(/&&|\|\||[;|\n]/)) {
     const seg = raw.trim().replace(/^(\w+=\S*\s+)+/, '').replace(/^(sudo|time|env|exec)\s+/, '')
-      .replace(/^\.\/|^\S*[\\/](?=\S+\s|\S+$)/, '').toLowerCase().replace(/^(\S+)\.(exe|cmd|bat)\b/, '$1').replace(RUNNER, '');
+      .replace(/^\.\/|^\S*[\\/](?=\S+\s|\S+$)/, '').toLowerCase().replace(/^(\S+)\.(exe|cmd|bat)\b/, '$1').replace(RUNNER, '')
+      .replace(/^git(\s+(-c\s+\S+|--\S+))+/, 'git'); // git -C dir -c key=value commit
     for (const [re, state] of BASH_RULES) if (re.test(seg)) return state;
   }
   return bg ? 'background-task' : 'bash';
@@ -126,9 +127,10 @@ function stateFor(e) {
     case 'UserPromptSubmit': return promptState(e.prompt);
     case 'PreToolUse': return toolState(e.tool_name, e.tool_input);
     case 'PostToolUse': {
+      if (e.tool_name !== 'Bash' && e.tool_name !== 'PowerShell') return 'thinking';
       const cmd = e.tool_input?.command || '';
-      if (bashState(cmd) === 'testing' && !testsFailed(e.tool_response)) return 'tests-pass';
-      if (/^git\b/.test(cmd.trim()) && /\bCONFLICT\b/.test(JSON.stringify(e.tool_response || ''))) return 'merge-conflict';
+      if (bashState(cmd) === 'testing' && !e.tool_input.run_in_background && !testsFailed(e.tool_response)) return 'tests-pass';
+      if (/(^|&&|;)\s*git\b/.test(cmd) && /\bCONFLICT\b/.test(JSON.stringify(e.tool_response || ''))) return 'merge-conflict';
       return 'thinking';
     }
     case 'PostToolUseFailure': return 'tool-failure';

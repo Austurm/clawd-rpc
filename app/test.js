@@ -55,6 +55,11 @@ t(post('pytest', '3 passed, 2 failed'), 'thinking'); t(post('git merge main', 'F
 t(pre('Grep'), 'reading'); t(pre('ExitPlanMode'), 'mode-plan'); t(up('/effort max'), night ? 'night-owl' : 'thinking');
 t({ hook_event_name: 'Notification', message: 'Claude is waiting for your input' }, 'idle');
 t({ hook_event_name: 'Notification', message: 'Signed in' }, undefined);
+t(b('git -C app -c user.name="A B" commit -m x'), 'git-commit'); t(b('git --no-pager diff'), 'code-review');
+t(b("cat > notes.txt <<'EOF'\ngit push\nEOF"), 'bash'); t(b("cat > a <<EOF\nx\nEOF\nnpm test"), 'testing'); // heredoc text isn't a command
+t(post('cd app && git merge main', 'CONFLICT (content): Merge conflict in a.js'), 'merge-conflict');
+t({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'npm test', run_in_background: true }, tool_response: {} }, 'thinking'); // only started
+t({ hook_event_name: 'PostToolUse', tool_name: 'mcp__x__run', tool_input: { command: ['npm', 'test'] } }, 'thinking'); // not a shell command
 // 4. Nothing reachable is hidden.
 const { isHidden } = require('./states');
 for (const e of Object.values(SAMPLES).filter(Boolean)) assert.ok(!isHidden(stateFor(e)));
@@ -118,6 +123,8 @@ for (const end of ['StopFailure', 'Interrupt', 'SessionStart', 'SessionEnd']) { 
 
 // 6. The daemon against a fake Discord: it drops a Discord that never answers, and reconnects after Discord restarts.
 function ipcTest(done) {
+  const send = (ev, state, t, aid) => new Promise(ok => require('http').request({ host: '127.0.0.1', port: env.CLAWD_PORT, method: 'POST',
+    headers: { 'x-clawd': '1' } }, r => { r.resume(); ok(); }).on('error', ok).end(JSON.stringify({ ev, state, t, aid, sid: 'A' })));
   const net = require('net'), os = require('os'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
   const env = { ...process.env, CLAWD_PORT: String(47200 + Math.floor(Math.random() * 700)), CLAWD_PIPE: '7',
     CLAWD_QUIT_AFTER: '0', CLAWD_REPLY_WAIT: '1000', CLAWD_GAP: '0' };
@@ -135,7 +142,15 @@ function ipcTest(done) {
         if (d.readInt32LE(0) === 0) { steps.push('handshake ' + n); if (n > 1) s.write(READY); return; } // the first Discord never answers
         steps.push('status ' + n);
         if (n === 2) { server.close(); for (const x of socks) x.destroy(); setTimeout(listen, 500); } // Discord restarts
-        if (n === 3) finish(); }); });
+        if (n !== 3) return; s.write(Buffer.from([1, 0, 0, 0, 2, 0, 0, 0, 123, 125])); // answers {} like the real one, or the daemon hangs up
+        const text = d.toString();
+        if (steps.at(-1) === 'status 3' && !steps.includes('events sent')) { steps.push('events sent');
+          // A helper agent's stop overtakes the reply's own Stop: "Finished a task" must still show.
+          send('UserPromptSubmit', 'thinking', 10).then(() => send('SubagentStop', 'agent-report', 30, 'helper')).then(() => send('Stop', 'done', 20)); }
+        if (text.includes('Finished a task')) { steps.push('done shown'); // and the status command reports it
+          require('child_process').execFile(process.execPath, [path.join(__dirname, 'clawd-rpc.js'), 'status'], { env }, (e, out) =>
+            finish(/running \(PID \d+\)[^]*Discord: +connected[^]*"Finished a task"/.test(out) ? undefined : new Error('status command said: ' + out))); }
+      }); });
     server.listen(PIPE);
   }
   listen();

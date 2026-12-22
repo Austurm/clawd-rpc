@@ -2,6 +2,7 @@
 // Claude Code -> Discord Rich Presence with Clawd GIFs. Zero deps.
 //   node clawd-rpc.js hook     (Claude Code hook: reads event JSON on stdin)
 //   node clawd-rpc.js daemon   (started automatically by the first hook)
+//   node clawd-rpc.js status   (is it running, is Discord connected, what was last sent)
 const net = require('net'), http = require('http'), { spawn } = require('child_process');
 const cfg = require('./config.json');
 const PORT = +process.env.CLAWD_PORT || 47123, IDLE_AFTER = +process.env.CLAWD_IDLE_AFTER || 60000, MIN_GAP = +(process.env.CLAWD_GAP ?? 4000); // Discord allows ~5 updates / 20s
@@ -34,9 +35,25 @@ if (process.argv[2] === 'hook') {
       spawn(process.execPath, [__filename, 'daemon', body], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); });
   });
 } else if (process.argv[2] === 'daemon') daemon();
+else if (process.argv[2] === 'status') status();
+
+function status() {
+  const ago = t => t ? `${Math.round((Date.now() - t) / 1000)}s ago` : 'never';
+  http.get({ host: '127.0.0.1', port: PORT, headers: HEADERS, timeout: 1500 }, res => {
+    let b = ''; res.on('data', d => b += d).on('end', () => {
+      let s; try { s = JSON.parse(b); } catch { return console.log(`Port ${PORT} is taken by another program or an older Clawd. Restart Claude Code, or see CLAWD_PORT in the README.`); }
+      console.log(`Program:   running (PID ${s.pid}), last Claude Code event ${ago(s.lastEvent)}`);
+      console.log(`Discord:   ${s.connected ? 'connected' : 'not connected (is the Discord app open?)'}, last answer ${ago(s.lastReply)}`);
+      console.log(`Last sent: ${s.sent ? `"${s.sent}" ${ago(s.lastSent)}` : 'nothing yet'}`);
+      if (s.error) console.log(`Discord refused it: ${s.error}`);
+    });
+  }).on('timeout', function () { this.destroy(new Error('timeout')); })
+    .on('error', e => console.log(e.code === 'ECONNREFUSED' ? 'Program:   not running (it starts with the next Claude Code event)' : `Program:   not answering (${e.message})`));
+}
 
 function daemon() {
   let sock = null, ready = false, cur = { state: 'session-start' }, img = 'session-start-1', lastSent = 0, timer, idleTimer;
+  let lastReply = 0, sent = '', error = ''; // for the status command
   let start = Date.now(), lastEvent = Date.now(); // start: Discord's elapsed timer, counts the whole session
   if (QUIT_AFTER) setInterval(() => { if (!sawClaude && Date.now() - lastEvent > QUIT_AFTER) shutdown(); }, Math.min(60000, QUIT_AFTER));
   // Poll known claude.exe PIDs with signal 0 every 250ms (microseconds each). tasklist (~100ms) runs every 5s
@@ -74,10 +91,11 @@ function daemon() {
     // status blank forever: drop it, and the close handler reconnects.
     s.expect = () => { clearTimeout(silent); silent = setTimeout(() => s.destroy(), REPLY_WAIT); };
     s.on('connect', () => { opened = true; s.write(frame(0, { v: 1, client_id: cfg.clientId })); s.expect(); });
-    s.on('data', d => { buf = Buffer.concat([buf, d]); clearTimeout(silent);
+    s.on('data', d => { buf = Buffer.concat([buf, d]); clearTimeout(silent); lastReply = Date.now();
       while (buf.length >= 8 && buf.length >= 8 + buf.readInt32LE(4)) {
         const len = buf.readInt32LE(4); if (len < 0) { s.destroy(); return; } let m = {};
         try { m = JSON.parse(buf.subarray(8, 8 + len)); } catch {} buf = buf.subarray(8 + len);
+        error = m.evt === 'ERROR' ? m.data?.message || 'unknown error' : '';
         if (m.evt === 'READY') { sock = s; ready = true; push(true); }
       } });
     s.on('error', () => { if (!opened) connect(i + 1); });
@@ -88,9 +106,9 @@ function daemon() {
     if (!ready) return;
     const wait = MIN_GAP - (Date.now() - lastSent);
     if (wait > 0 && !force) { clearTimeout(timer); timer = setTimeout(() => push(true), wait); return; }
-    lastSent = Date.now();
+    lastSent = Date.now(); sent = LABEL[cur.state] || 'Idle';
     sock.write(frame(1, { cmd: 'SET_ACTIVITY', nonce: String(lastSent), args: { pid: process.pid, activity: {
-      details: LABEL[cur.state] || 'Idle', timestamps: { start },
+      details: sent, timestamps: { start },
       assets: { large_image: `${cfg.baseUrl}/${img}.gif`, large_text: 'Clawd · Claude Code' } } } }));
     sock.expect();
   }
@@ -100,8 +118,9 @@ function daemon() {
   function handle(m) {
     if (!m || typeof m.state !== 'string') return;
     lastEvent = Date.now();
-    if (m.t) { if (m.t < lastT) return track({ ...m, stale: true }); lastT = m.t; } // a slower hook from an earlier event
+    if (m.t) { if (m.t < lastT) return track({ ...m, stale: true }); } // a slower hook from an earlier event
     m.state = track(m); if (!m.state) return;
+    if (m.t) lastT = m.t; // only events that count: an ignored helper agent must not make the reply's own Stop look late
     const settles = m.state === 'quit' || SETTLES.includes(m.state);
     // This session is done, but another is still running a tool (a long build): keep showing that instead.
     const busy = settles && track.busyElsewhere(m.sid ?? '');
@@ -112,7 +131,8 @@ function daemon() {
   }
 
   http.createServer((req, res) => {
-    if (req.method !== 'POST' || req.headers.origin || req.headers['x-clawd'] !== '1') { res.writeHead(403); return res.end(); }
+    if (!['GET', 'POST'].includes(req.method) || req.headers.origin || req.headers['x-clawd'] !== '1') { res.writeHead(403); return res.end(); }
+    if (req.method === 'GET') return res.end(JSON.stringify({ pid: process.pid, connected: ready, lastReply, lastSent, lastEvent, sent, error }));
     let b = ''; req.on('data', d => { b += d; if (b.length > 4096) req.destroy(); }).on('end', () => {
       res.writeHead(204); res.end(); let m; try { m = JSON.parse(b); } catch { return; } handle(m);
     });

@@ -46,6 +46,7 @@ When you close Claude Code, the status clears within a few seconds.
 
 ## Troubleshooting
 
+- **Not sure what's wrong:** run `node clawd-rpc.js status` in the folder with `clawd-rpc.js`. It says whether Clawd is running, whether Discord is connected and what it last sent.
 - **Nothing shows:** make sure the Discord desktop app is open and activity sharing is on. If another program uses port 47123, Clawd can't start: set the environment variable `CLAWD_PORT` to another number, such as `47124`, and restart Claude Code.
 - **Blank picture:** Discord loads each GIF the first time it's needed, so a state can look blank briefly. It should fill in after a moment.
 - **Status stays after closing Claude:** Discord can take a few seconds to clear. On Windows, the Claude desktop app sitting in the tray counts as open. On Mac and Linux, or if Claude Code was installed through npm, the status clears after 10 minutes without Claude activity, because the closed-Claude check only finds the Windows app.
