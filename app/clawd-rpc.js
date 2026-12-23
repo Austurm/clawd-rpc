@@ -3,19 +3,23 @@
 //   node clawd-rpc.js hook     (Claude Code hook: reads event JSON on stdin)
 //   node clawd-rpc.js daemon   (started automatically by the first hook)
 //   node clawd-rpc.js status   (is it running, is Discord connected, what was last sent)
-const net = require('net'), http = require('http'), { spawn } = require('child_process');
+const fs = require('fs'), net = require('net'), http = require('http'), path = require('path'), { spawn } = require('child_process');
 const cfg = require('./config.json');
 const PORT = +process.env.CLAWD_PORT || 47123, IDLE_AFTER = +process.env.CLAWD_IDLE_AFTER || 60000, MIN_GAP = +(process.env.CLAWD_GAP ?? 4000); // Discord allows ~5 updates / 20s
 
-const { stateFor, LABEL, IDLE, isHidden, makeTracker, SETTLES } = require('./states');
+const { stateFor, LABEL, IDLE, isHidden, makeTracker, SETTLES, newYear } = require('./states');
 const MANIFEST = require('./manifest.json');
-const IDLE_POOL = IDLE.filter(s => MANIFEST[s]);
+const IDLE_POOL = Object.keys(IDLE).filter(s => MANIFEST[s]);
 // Mac, Linux and npm installs (claude.exe never seen): clear the status and quit after this long with no Claude Code
 // events. Where claude.exe is seen, the status stays until Claude closes, so the idle shuffle keeps playing.
 const QUIT_AFTER = +(process.env.CLAWD_QUIT_AFTER ?? 10 * 60000);
 const REPLY_WAIT = +process.env.CLAWD_REPLY_WAIT || 5000; // Discord answers every message; silence this long = a dead connection
 const IDLE_SHUFFLE = +process.env.CLAWD_SHUFFLE || 30000;
 const pick = a => a[Math.floor(Math.random() * a.length)];
+const variant = s => `${s}-${1 + Math.floor(Math.random() * MANIFEST[s])}`;
+// When this copy last changed. A hook from a newer copy makes an older daemon hand over, so an update applies by itself.
+// ctime, not mtime: files from a ZIP keep the release's date, which can be older than an edited config.json.
+const BUILT = Math.max(...['clawd-rpc.js', 'states.js', 'manifest.json', 'config.json'].map(f => fs.statSync(path.join(__dirname, f)).ctimeMs));
 
 // Requests must carry this header: browsers can't add it without a CORS preflight, which the daemon never grants.
 const HEADERS = { 'x-clawd': '1', 'content-type': 'application/json' };
@@ -29,10 +33,11 @@ if (process.argv[2] === 'hook') {
   let raw = ''; process.stdin.on('data', d => raw += d).on('end', () => {
     let e = {}; try { e = JSON.parse(raw); } catch {}
     const state = stateFor(e); if (!state) return;
-    const body = JSON.stringify({ state, t, ev: e.hook_event_name, aid: e.agent_id, sid: e.session_id });
+    const body = JSON.stringify({ state, t, ev: e.hook_event_name, aid: e.agent_id, sid: e.session_id, built: BUILT });
     post(body, ok => { if (ok || state === 'quit') return;
-      // No daemon yet: start one and hand it this event directly, so nothing waits.
-      spawn(process.execPath, [__filename, 'daemon', body], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); });
+      // No daemon yet: start one and hand it this event directly, so nothing waits. It runs in the home folder: Windows
+      // doesn't let anyone rename or delete the folder a program runs in, and that would be the user's project.
+      spawn(process.execPath, [__filename, 'daemon', body], { cwd: require('os').homedir(), detached: true, stdio: 'ignore', windowsHide: true }).unref(); });
   });
 } else if (process.argv[2] === 'daemon') daemon();
 else if (process.argv[2] === 'status') status();
@@ -106,9 +111,10 @@ function daemon() {
     if (!ready) return;
     const wait = MIN_GAP - (Date.now() - lastSent);
     if (wait > 0 && !force) { clearTimeout(timer); timer = setTimeout(() => push(true), wait); return; }
-    lastSent = Date.now(); sent = LABEL[cur.state] || 'Idle';
+    lastSent = Date.now(); sent = cur.text || LABEL[cur.state] || 'Idle';
     sock.write(frame(1, { cmd: 'SET_ACTIVITY', nonce: String(lastSent), args: { pid: process.pid, activity: {
-      details: sent, timestamps: { start },
+      details: sent, timestamps: cur.end ? { end: cur.end } : { start }, // end: Discord counts down to it
+      status_display_type: cur.state === 'idle' ? 0 : 2, // member list: what Claude is doing, or the name "Clawd" while idle
       assets: { large_image: `${cfg.baseUrl}/${img}.gif`, large_text: 'Clawd · Claude Code' } } } }));
     sock.expect();
   }
@@ -125,19 +131,25 @@ function daemon() {
     // This session is done, but another is still running a tool (a long build): keep showing that instead.
     const busy = settles && track.busyElsewhere(m.sid ?? '');
     if (busy) { clearTimeout(idleTimer); return set(busy); }
-    if (m.state === 'quit') { clearTimeout(idleTimer); return goIdle(); } // other sessions may still be open
-    set(m.state); clearTimeout(idleTimer);
-    if (SETTLES.includes(m.state)) idleTimer = setTimeout(goIdle, m.state === 'idle' ? 0 : IDLE_AFTER);
+    clearTimeout(idleTimer);
+    if (m.state === 'quit' || m.state === 'idle') return goIdle(); // quit: other sessions may still be open
+    set(m.state);
+    if (settles) idleTimer = setTimeout(goIdle, IDLE_AFTER);
   }
 
-  http.createServer((req, res) => {
+  let retried = false;
+  const server = http.createServer((req, res) => {
     if (!['GET', 'POST'].includes(req.method) || req.headers.origin || req.headers['x-clawd'] !== '1') { res.writeHead(403); return res.end(); }
     if (req.method === 'GET') return res.end(JSON.stringify({ pid: process.pid, connected: ready, lastReply, lastSent, lastEvent, sent, error }));
     let b = ''; req.on('data', d => { b += d; if (b.length > 4096) req.destroy(); }).on('end', () => {
-      res.writeHead(204); res.end(); let m; try { m = JSON.parse(b); } catch { return; } handle(m);
+      let m; try { m = JSON.parse(b); } catch {}
+      if (m?.built > BUILT && m.state !== 'quit') { res.writeHead(409); return res.end(() => process.exit(0)); } // its hook starts the new copy
+      res.writeHead(204); res.end(); handle(m);
     });
   }).on('error', () => { // port taken = another daemon won the race: pass our first event to it, then quit
-    if (process.argv[3]) post(process.argv[3], () => process.exit(0)); else process.exit(0);
+    if (!process.argv[3]) process.exit(0);
+    post(process.argv[3], ok => { if (ok || retried) process.exit(0);
+      retried = true; setTimeout(() => server.listen(PORT, '127.0.0.1'), 100); }); // refused: it was an older copy and quits, so take its place
   }).listen(PORT, '127.0.0.1', () => { // we're the only daemon: now it's safe to talk to Discord
     try { handle(JSON.parse(process.argv[3] || 'null')); } catch {}
     connect(); if (process.platform === 'win32') loop();
@@ -145,12 +157,18 @@ function daemon() {
 
   // New state -> random loop variant of it, unless the same state is already showing.
   function set(state) {
-    const n = MANIFEST[state]; if (!n || isHidden(state)) return; // unknown or hidden art: ignore entirely
+    if (!MANIFEST[state] || isHidden(state)) return; // unknown or hidden art: ignore entirely
     const prev = cur.state; cur = { state };
-    if (state !== prev || !img.startsWith(state + '-')) img = `${state}-${1 + Math.floor(Math.random() * n)}`;
+    if (state !== prev || !img.startsWith(state + '-')) img = variant(state);
     push();
   }
-  function goIdle() { if (track.busyElsewhere(null)) return; const s = pick(IDLE_POOL); cur.state = 'idle'; img = `${s}-${1 + Math.floor(Math.random() * MANIFEST[s])}`; push(); idleTimer = setTimeout(goIdle, IDLE_SHUFFLE); }
+  let fireworks = false; // on January 1 they alternate with the normal pictures
+  function goIdle() {
+    if (track.busyElsewhere(null)) return;
+    const s = pick(IDLE_POOL), ny = newYear(new Date()), show = ny && (ny.end || (fireworks = !fireworks)) ? ny : {};
+    cur = { state: 'idle', text: show.text || IDLE[s], end: show.end }; img = show.img || variant(s); push();
+    idleTimer = setTimeout(goIdle, show.end ? Math.min(IDLE_SHUFFLE, show.end - Date.now() + 50) : IDLE_SHUFFLE); // midnight on time
+  }
 
   function shutdown() { if (ready) sock.write(frame(1, { cmd: 'SET_ACTIVITY', nonce: 'x', args: { pid: process.pid } })); setTimeout(() => process.exit(0), 300); }
 }

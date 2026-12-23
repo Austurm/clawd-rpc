@@ -29,8 +29,11 @@ header{padding:64px 0 48px;display:grid;grid-template-columns:minmax(0,1.15fr) m
 h1{font:700 clamp(40px,6.4vw,76px)/1.02 Silkscreen,monospace;margin:0 0 20px;letter-spacing:-.01em}
 .lede{font-size:19px;max-width:34em;margin:0 0 24px;color:var(--text-2)}
 .lede strong{color:var(--text);font-weight:400}
-.cta{display:inline-block;background:var(--text);color:var(--page);text-decoration:none;font-weight:400;padding:12px 20px;border-radius:var(--r);transition:background-color .15s ease}
-.cta:hover{background:var(--text-2)}
+.install{display:flex;align-items:center;gap:12px;max-width:34em;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 16px}
+.install code{flex:1;min-width:0;font-size:15px;line-height:1.5}
+.install span{white-space:nowrap}
+.install button{font:inherit;font-size:16px;min-width:88px;background:var(--text);color:var(--page);border:0;border-radius:var(--r);padding:12px 16px;cursor:pointer;transition:background-color .15s ease}
+.install button:hover{background:var(--text-2)}
 .small{margin:16px 0 0;font-size:14px;color:var(--text-3)}
 
 /* The hero is one big Discord activity card, cycling through a real session. Depth from a hairline, not a shadow. */
@@ -90,8 +93,9 @@ picture{display:block}
   <div>
     <h1>Clawd on your Discord status</h1>
     <p class="lede">While you use <strong>Claude Code</strong>, your Discord profile shows what Claude is doing, with one of 129 pixel animations. Below is every one of them and the text Discord shows next to it.</p>
-    <a class="cta" href="https://github.com/Austurm/clawd-rpc#set-it-up">Set it up on your Discord</a>
-    <p class="small">Free and open source. Needs the Discord desktop app and Node.js.</p>
+    <div class="install"><code id="command"><span>claude</span> <span>plugin</span> <span>install</span> <span>clawd-rpc</span> <span>--marketplace</span> <span>Austurm/clawd-rpc</span></code><button type="button" id="copy">Copy</button></div>
+    <p class="small">Run it in a terminal, then start Claude Code. Free and open source. Needs Node.js and the Discord desktop app. <a href="https://github.com/Austurm/clawd-rpc#set-it-up">Setup guide and other ways to install</a></p>
+    <p class="sr-only" role="status" id="copy-said"></p>
   </div>
   <div>
   <div class="hero" role="group" aria-label="Example Discord status">
@@ -111,7 +115,7 @@ picture{display:block}
 
 <main>
 <h2 class="sr-only">Animations</h2>
-<div class="bar" role="toolbar" aria-label="Filter animations"><button type="button" data-filter="all" aria-pressed="false">Everything <span>129</span></button><button type="button" data-filter="used" aria-pressed="true">Used <span>64</span></button><button type="button" data-filter="idle" aria-pressed="false">Idle <span>24</span></button><button type="button" data-filter="hidden" aria-pressed="false">Not shown <span>41</span></button>
+<div class="bar" role="toolbar" aria-label="Filter animations"><button type="button" data-filter="all" aria-pressed="false">Everything <span>129</span></button><button type="button" data-filter="used" aria-pressed="true">Used <span>65</span></button><button type="button" data-filter="idle" aria-pressed="false">Idle <span>24</span></button><button type="button" data-filter="hidden" aria-pressed="false">Not shown <span>40</span></button>
   <button type="button" id="pause">Pause animations</button>
   <input type="search" id="q" placeholder="Search, like git or tests" aria-label="Search animations by name or status text">
 </div>
@@ -169,9 +173,9 @@ picture{display:block}
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/build-1.png"><img loading="lazy" width="512" height="170" alt="build animation" src="v3/build-1.gif"></picture>
 <div class="playing">Playing</div><strong>Clawd</strong><span>Building</span></div>
 <div class="meta"><code>build</code><div class="variants" role="group" aria-label="Variants of build"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
-<li class="tile" data-group="idle" data-name="celebrate" data-text="idle">
+<li class="tile" data-group="idle" data-name="celebrate" data-text="idle, celebrating">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/celebrate-1.png"><img loading="lazy" width="512" height="170" alt="celebrate animation" src="v3/celebrate-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, celebrating</span></div>
 <div class="meta"><code>celebrate</code><div class="variants" role="group" aria-label="Variants of celebrate"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button><button type="button" data-v="3" aria-pressed="false" tabindex="-1" aria-label="Variant 3">3</button></div></div></li>
 <li class="tile" data-group="used" data-name="ci-pipeline" data-text="checking ci">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/ci-pipeline-1.png"><img loading="lazy" width="512" height="170" alt="ci-pipeline animation" src="v3/ci-pipeline-1.gif"></picture>
@@ -181,9 +185,9 @@ picture{display:block}
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/clear-1.png"><img loading="lazy" width="512" height="170" alt="clear animation" src="v3/clear-1.gif"></picture>
 <div class="playing">Playing</div><strong>Clawd</strong><span>Fresh context</span></div>
 <div class="meta"><code>clear</code><div class="variants" role="group" aria-label="Variants of clear"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
-<li class="tile" data-group="idle" data-name="cloudy" data-text="idle">
+<li class="tile" data-group="idle" data-name="cloudy" data-text="idle, under grey clouds">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/cloudy-1.png"><img loading="lazy" width="512" height="170" alt="cloudy animation" src="v3/cloudy-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, under grey clouds</span></div>
 <div class="meta"><code>cloudy</code><div class="variants" role="group" aria-label="Variants of cloudy"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
 <li class="tile" data-group="used" data-name="code-review" data-text="reviewing code">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/code-review-1.png"><img loading="lazy" width="512" height="170" alt="code-review animation" src="v3/code-review-1.gif"></picture>
@@ -237,13 +241,13 @@ picture{display:block}
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/deploy-1.png"><img loading="lazy" width="512" height="170" alt="deploy animation" src="v3/deploy-1.gif"></picture>
 <div class="playing">Playing</div><strong>Clawd</strong><span>Deploying</span></div>
 <div class="meta"><code>deploy</code><div class="variants" role="group" aria-label="Variants of deploy"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
-<li class="tile" data-group="idle" data-name="disco" data-text="idle">
+<li class="tile" data-group="idle" data-name="disco" data-text="idle, dancing at the disco">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/disco-1.png"><img loading="lazy" width="512" height="170" alt="disco animation" src="v3/disco-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, dancing at the disco</span></div>
 <div class="meta"><code>disco</code><div class="variants" role="group" aria-label="Variants of disco"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
-<li class="tile" data-group="idle" data-name="dj" data-text="idle">
+<li class="tile" data-group="idle" data-name="dj" data-text="idle, djing">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/dj-1.png"><img loading="lazy" width="512" height="170" alt="dj animation" src="v3/dj-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, DJing</span></div>
 <div class="meta"><code>dj</code><div class="variants" role="group" aria-label="Variants of dj"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
 <li class="tile" data-group="used" data-name="docs-read" data-text="reading docs">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/docs-read-1.png"><img loading="lazy" width="512" height="170" alt="docs-read animation" src="v3/docs-read-1.gif"></picture>
@@ -325,9 +329,9 @@ picture{display:block}
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/hello-1.png"><img loading="lazy" width="512" height="170" alt="hello animation" src="v3/hello-1.gif"></picture>
 <div class="playing">Playing</div><strong>Clawd</strong><span>Never shown</span></div>
 <div class="meta"><code>hello</code><div class="variants" role="group" aria-label="Variants of hello"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
-<li class="tile" data-group="idle" data-name="hurricane" data-text="idle">
+<li class="tile" data-group="idle" data-name="hurricane" data-text="idle, near a tornado">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/hurricane-1.png"><img loading="lazy" width="512" height="170" alt="hurricane animation" src="v3/hurricane-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, near a tornado</span></div>
 <div class="meta"><code>hurricane</code><div class="variants" role="group" aria-label="Variants of hurricane"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
 <li class="tile" data-group="hidden" data-name="ide-connected" data-text="never shown">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/ide-connected-1.png"><img loading="lazy" width="512" height="170" alt="ide-connected animation" src="v3/ide-connected-1.gif"></picture>
@@ -337,49 +341,49 @@ picture{display:block}
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/idle-1.png"><img loading="lazy" width="512" height="170" alt="idle animation" src="v3/idle-1.gif"></picture>
 <div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
 <div class="meta"><code>idle</code><div class="variants" role="group" aria-label="Variants of idle"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button><button type="button" data-v="3" aria-pressed="false" tabindex="-1" aria-label="Variant 3">3</button><button type="button" data-v="4" aria-pressed="false" tabindex="-1" aria-label="Variant 4">4</button></div></div></li>
-<li class="tile" data-group="idle" data-name="idle-book" data-text="idle">
+<li class="tile" data-group="idle" data-name="idle-book" data-text="idle, reading a book">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/idle-book-1.png"><img loading="lazy" width="512" height="170" alt="idle-book animation" src="v3/idle-book-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, reading a book</span></div>
 <div class="meta"><code>idle-book</code><div class="variants" role="group" aria-label="Variants of idle-book"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button><button type="button" data-v="3" aria-pressed="false" tabindex="-1" aria-label="Variant 3">3</button></div></div></li>
-<li class="tile" data-group="idle" data-name="idle-chat" data-text="idle">
+<li class="tile" data-group="idle" data-name="idle-chat" data-text="idle, chatting with a friend">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/idle-chat-1.png"><img loading="lazy" width="512" height="170" alt="idle-chat animation" src="v3/idle-chat-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, chatting with a friend</span></div>
 <div class="meta"><code>idle-chat</code></div></li>
-<li class="tile" data-group="idle" data-name="idle-coffee" data-text="idle">
+<li class="tile" data-group="idle" data-name="idle-coffee" data-text="idle, with a coffee">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/idle-coffee-1.png"><img loading="lazy" width="512" height="170" alt="idle-coffee animation" src="v3/idle-coffee-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, with a coffee</span></div>
 <div class="meta"><code>idle-coffee</code><div class="variants" role="group" aria-label="Variants of idle-coffee"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button><button type="button" data-v="3" aria-pressed="false" tabindex="-1" aria-label="Variant 3">3</button></div></div></li>
-<li class="tile" data-group="idle" data-name="idle-doze" data-text="idle">
+<li class="tile" data-group="idle" data-name="idle-doze" data-text="idle, dozing off">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/idle-doze-1.png"><img loading="lazy" width="512" height="170" alt="idle-doze animation" src="v3/idle-doze-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, dozing off</span></div>
 <div class="meta"><code>idle-doze</code></div></li>
-<li class="tile" data-group="idle" data-name="idle-fall" data-text="idle">
+<li class="tile" data-group="idle" data-name="idle-fall" data-text="idle, falling from the sky">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/idle-fall-1.png"><img loading="lazy" width="512" height="170" alt="idle-fall animation" src="v3/idle-fall-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, falling from the sky</span></div>
 <div class="meta"><code>idle-fall</code></div></li>
-<li class="tile" data-group="idle" data-name="idle-heart" data-text="idle">
+<li class="tile" data-group="idle" data-name="idle-heart" data-text="idle, feeling the love">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/idle-heart-1.png"><img loading="lazy" width="512" height="170" alt="idle-heart animation" src="v3/idle-heart-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, feeling the love</span></div>
 <div class="meta"><code>idle-heart</code></div></li>
-<li class="tile" data-group="idle" data-name="idle-juggle" data-text="idle">
+<li class="tile" data-group="idle" data-name="idle-juggle" data-text="idle, juggling">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/idle-juggle-1.png"><img loading="lazy" width="512" height="170" alt="idle-juggle animation" src="v3/idle-juggle-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, juggling</span></div>
 <div class="meta"><code>idle-juggle</code><div class="variants" role="group" aria-label="Variants of idle-juggle"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button><button type="button" data-v="3" aria-pressed="false" tabindex="-1" aria-label="Variant 3">3</button><button type="button" data-v="4" aria-pressed="false" tabindex="-1" aria-label="Variant 4">4</button></div></div></li>
-<li class="tile" data-group="idle" data-name="idle-look" data-text="idle">
+<li class="tile" data-group="idle" data-name="idle-look" data-text="idle, looking around">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/idle-look-1.png"><img loading="lazy" width="512" height="170" alt="idle-look animation" src="v3/idle-look-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, looking around</span></div>
 <div class="meta"><code>idle-look</code></div></li>
-<li class="tile" data-group="idle" data-name="idle-swag" data-text="idle">
+<li class="tile" data-group="idle" data-name="idle-swag" data-text="idle, with swag">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/idle-swag-1.png"><img loading="lazy" width="512" height="170" alt="idle-swag animation" src="v3/idle-swag-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, with swag</span></div>
 <div class="meta"><code>idle-swag</code></div></li>
-<li class="tile" data-group="idle" data-name="idle-walk" data-text="idle">
+<li class="tile" data-group="idle" data-name="idle-walk" data-text="idle, taking a walk">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/idle-walk-1.png"><img loading="lazy" width="512" height="170" alt="idle-walk animation" src="v3/idle-walk-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, taking a walk</span></div>
 <div class="meta"><code>idle-walk</code><div class="variants" role="group" aria-label="Variants of idle-walk"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button><button type="button" data-v="3" aria-pressed="false" tabindex="-1" aria-label="Variant 3">3</button><button type="button" data-v="4" aria-pressed="false" tabindex="-1" aria-label="Variant 4">4</button><button type="button" data-v="5" aria-pressed="false" tabindex="-1" aria-label="Variant 5">5</button><button type="button" data-v="6" aria-pressed="false" tabindex="-1" aria-label="Variant 6">6</button><button type="button" data-v="7" aria-pressed="false" tabindex="-1" aria-label="Variant 7">7</button><button type="button" data-v="8" aria-pressed="false" tabindex="-1" aria-label="Variant 8">8</button><button type="button" data-v="9" aria-pressed="false" tabindex="-1" aria-label="Variant 9">9</button><button type="button" data-v="10" aria-pressed="false" tabindex="-1" aria-label="Variant 10">10</button></div></div></li>
-<li class="tile" data-group="idle" data-name="idle-yawn" data-text="idle">
+<li class="tile" data-group="idle" data-name="idle-yawn" data-text="idle, yawning">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/idle-yawn-1.png"><img loading="lazy" width="512" height="170" alt="idle-yawn animation" src="v3/idle-yawn-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, yawning</span></div>
 <div class="meta"><code>idle-yawn</code></div></li>
 <li class="tile" data-group="used" data-name="interrupt" data-text="interrupted">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/interrupt-1.png"><img loading="lazy" width="512" height="170" alt="interrupt animation" src="v3/interrupt-1.gif"></picture>
@@ -401,9 +405,9 @@ picture{display:block}
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/limit-5h-1.png"><img loading="lazy" width="512" height="170" alt="limit-5h animation" src="v3/limit-5h-1.gif"></picture>
 <div class="playing">Playing</div><strong>Clawd</strong><span>Hit the usage limit</span></div>
 <div class="meta"><code>limit-5h</code><div class="variants" role="group" aria-label="Variants of limit-5h"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
-<li class="tile" data-group="hidden" data-name="limit-7d" data-text="never shown">
+<li class="tile" data-group="used" data-name="limit-7d" data-text="hit the weekly limit">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/limit-7d-1.png"><img loading="lazy" width="512" height="170" alt="limit-7d animation" src="v3/limit-7d-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Never shown</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Hit the weekly limit</span></div>
 <div class="meta"><code>limit-7d</code><div class="variants" role="group" aria-label="Variants of limit-7d"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
 <li class="tile" data-group="used" data-name="limit-api-cost" data-text="hit the spending limit">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/limit-api-cost-1.png"><img loading="lazy" width="512" height="170" alt="limit-api-cost animation" src="v3/limit-api-cost-1.gif"></picture>
@@ -473,9 +477,9 @@ picture{display:block}
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/overworked-1.png"><img loading="lazy" width="512" height="170" alt="overworked animation" src="v3/overworked-1.gif"></picture>
 <div class="playing">Playing</div><strong>Clawd</strong><span>Never shown</span></div>
 <div class="meta"><code>overworked</code><div class="variants" role="group" aria-label="Variants of overworked"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
-<li class="tile" data-group="idle" data-name="partly-cloudy" data-text="idle">
+<li class="tile" data-group="idle" data-name="partly-cloudy" data-text="idle, under a few clouds">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/partly-cloudy-1.png"><img loading="lazy" width="512" height="170" alt="partly-cloudy animation" src="v3/partly-cloudy-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, under a few clouds</span></div>
 <div class="meta"><code>partly-cloudy</code><div class="variants" role="group" aria-label="Variants of partly-cloudy"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
 <li class="tile" data-group="used" data-name="paste-image" data-text="looking at an image">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/paste-image-1.png"><img loading="lazy" width="512" height="170" alt="paste-image animation" src="v3/paste-image-1.gif"></picture>
@@ -501,13 +505,13 @@ picture{display:block}
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/prompt-1.png"><img loading="lazy" width="512" height="170" alt="prompt animation" src="v3/prompt-1.gif"></picture>
 <div class="playing">Playing</div><strong>Clawd</strong><span>Never shown</span></div>
 <div class="meta"><code>prompt</code><div class="variants" role="group" aria-label="Variants of prompt"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
-<li class="tile" data-group="idle" data-name="radio" data-text="idle">
+<li class="tile" data-group="idle" data-name="radio" data-text="idle, listening to the radio">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/radio-1.png"><img loading="lazy" width="512" height="170" alt="radio animation" src="v3/radio-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, listening to the radio</span></div>
 <div class="meta"><code>radio</code><div class="variants" role="group" aria-label="Variants of radio"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
-<li class="tile" data-group="idle" data-name="rain" data-text="idle">
+<li class="tile" data-group="idle" data-name="rain" data-text="idle, out in the rain">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/rain-1.png"><img loading="lazy" width="512" height="170" alt="rain animation" src="v3/rain-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, out in the rain</span></div>
 <div class="meta"><code>rain</code><div class="variants" role="group" aria-label="Variants of rain"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
 <li class="tile" data-group="used" data-name="reading" data-text="reading files">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/reading-1.png"><img loading="lazy" width="512" height="170" alt="reading animation" src="v3/reading-1.gif"></picture>
@@ -553,9 +557,9 @@ picture{display:block}
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/skills-1.png"><img loading="lazy" width="512" height="170" alt="skills animation" src="v3/skills-1.gif"></picture>
 <div class="playing">Playing</div><strong>Clawd</strong><span>Using a skill</span></div>
 <div class="meta"><code>skills</code><div class="variants" role="group" aria-label="Variants of skills"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
-<li class="tile" data-group="idle" data-name="snow" data-text="idle">
+<li class="tile" data-group="idle" data-name="snow" data-text="idle, out in the snow">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/snow-1.png"><img loading="lazy" width="512" height="170" alt="snow animation" src="v3/snow-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, out in the snow</span></div>
 <div class="meta"><code>snow</code><div class="variants" role="group" aria-label="Variants of snow"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
 <li class="tile" data-group="hidden" data-name="sorry" data-text="never shown">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/sorry-1.png"><img loading="lazy" width="512" height="170" alt="sorry animation" src="v3/sorry-1.gif"></picture>
@@ -565,13 +569,13 @@ picture{display:block}
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/stop-failure-1.png"><img loading="lazy" width="512" height="170" alt="stop-failure animation" src="v3/stop-failure-1.gif"></picture>
 <div class="playing">Playing</div><strong>Clawd</strong><span>Hit an error</span></div>
 <div class="meta"><code>stop-failure</code><div class="variants" role="group" aria-label="Variants of stop-failure"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
-<li class="tile" data-group="idle" data-name="sunny" data-text="idle">
+<li class="tile" data-group="idle" data-name="sunny" data-text="idle, out in the sun">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/sunny-1.png"><img loading="lazy" width="512" height="170" alt="sunny animation" src="v3/sunny-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, out in the sun</span></div>
 <div class="meta"><code>sunny</code><div class="variants" role="group" aria-label="Variants of sunny"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
-<li class="tile" data-group="idle" data-name="teammate-idle" data-text="idle">
+<li class="tile" data-group="idle" data-name="teammate-idle" data-text="idle, watching the team">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/teammate-idle-1.png"><img loading="lazy" width="512" height="170" alt="teammate-idle animation" src="v3/teammate-idle-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, watching the team</span></div>
 <div class="meta"><code>teammate-idle</code><div class="variants" role="group" aria-label="Variants of teammate-idle"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
 <li class="tile" data-group="used" data-name="testing" data-text="running tests">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/testing-1.png"><img loading="lazy" width="512" height="170" alt="testing animation" src="v3/testing-1.gif"></picture>
@@ -589,9 +593,9 @@ picture{display:block}
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/thinking-aloud-1.png"><img loading="lazy" width="512" height="170" alt="thinking-aloud animation" src="v3/thinking-aloud-1.gif"></picture>
 <div class="playing">Playing</div><strong>Clawd</strong><span>Never shown</span></div>
 <div class="meta"><code>thinking-aloud</code><div class="variants" role="group" aria-label="Variants of thinking-aloud"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
-<li class="tile" data-group="idle" data-name="thunder" data-text="idle">
+<li class="tile" data-group="idle" data-name="thunder" data-text="idle, in a thunderstorm">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/thunder-1.png"><img loading="lazy" width="512" height="170" alt="thunder animation" src="v3/thunder-1.gif"></picture>
-<div class="playing">Playing</div><strong>Clawd</strong><span>Idle</span></div>
+<div class="playing">Playing</div><strong>Clawd</strong><span>Idle, in a thunderstorm</span></div>
 <div class="meta"><code>thunder</code><div class="variants" role="group" aria-label="Variants of thunder"><button type="button" data-v="1" aria-pressed="true" tabindex="0" aria-label="Variant 1">1</button><button type="button" data-v="2" aria-pressed="false" tabindex="-1" aria-label="Variant 2">2</button></div></div></li>
 <li class="tile" data-group="used" data-name="todo-list" data-text="planning tasks">
 <div class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="v3/still/todo-list-1.png"><img loading="lazy" width="512" height="170" alt="todo-list animation" src="v3/todo-list-1.gif"></picture>
@@ -654,7 +658,7 @@ pauseBtn.addEventListener('click', () => {
   document.querySelectorAll('picture').forEach(p => { const src = p.querySelector('img').getAttribute('src'), f = src.slice(src.lastIndexOf('/') + 1); art(p, f.slice(0, f.lastIndexOf('.'))); });
 });
 label();
-const NOTES = {"used":"Shows when Claude does something specific.","idle":"Shuffled after Claude has been quiet for a minute.","hidden":"Don’t match anything Claude does, so they never appear."};
+const NOTES = {"used":"Shows when Claude does something specific.","idle":"Shuffled after Claude has been quiet for a minute. On December 31 they count down to midnight, and on January 1 there are fireworks.","hidden":"Don’t match anything Claude does, so they never appear."};
 NOTES.all = 'Every animation in the set, whether it\u2019s used or not.';
 let filter = 'used';
 const tiles = [...document.querySelectorAll('.tile')], q = document.getElementById('q');
@@ -688,8 +692,17 @@ document.getElementById('grid').addEventListener('keydown', e => {
 });
 apply();
 
+document.getElementById('copy').addEventListener('click', async e => {
+  const b = e.currentTarget, command = document.getElementById('command');
+  // No clipboard access (an old or locked-down browser): select the command, so the visitor can copy it.
+  try { await navigator.clipboard.writeText(command.textContent); b.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren(command); b.textContent = 'Selected'; }
+  document.getElementById('copy-said').textContent = b.textContent;
+  setTimeout(() => { b.textContent = 'Copy'; document.getElementById('copy-said').textContent = ''; }, 2000);
+});
+
 // Hero: step through a session every 4 seconds, like the real status. Holds still while paused.
-const HERO = [{"s":"session-start","t":"Starting a session"},{"s":"thinking","t":"Thinking…"},{"s":"reading","t":"Reading files"},{"s":"writing","t":"Writing code"},{"s":"testing","t":"Running tests"},{"s":"tests-pass","t":"Tests passing"},{"s":"git-commit","t":"Committing"},{"s":"git-push","t":"Pushing"},{"s":"done","t":"Finished a task"},{"s":"idle-walk","t":"Idle"}];
+const HERO = [{"s":"session-start","t":"Starting a session"},{"s":"thinking","t":"Thinking…"},{"s":"reading","t":"Reading files"},{"s":"writing","t":"Writing code"},{"s":"testing","t":"Running tests"},{"s":"tests-pass","t":"Tests passing"},{"s":"git-commit","t":"Committing"},{"s":"git-push","t":"Pushing"},{"s":"done","t":"Finished a task"},{"s":"idle-walk","t":"Idle, taking a walk"}];
 const img = document.getElementById('hero-img'), st = document.getElementById('hero-status'), tm = document.getElementById('hero-time');
 const t0 = Date.now();
 setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); tm.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + ' elapsed'; }, 1000);
@@ -699,8 +712,8 @@ setInterval(() => { if (paused || trying) return; hi = (hi + 1) % HERO.length; a
 // Try it: the program's own states.js, inlined when this page is built.
 const { stateFor, LABEL } = (() => { const module = {}, require = () => ({ basename: p => p.split('/').pop() });
 // Maps a Claude Code hook event to a Clawd animation. Every GIF is in exactly one group:
-//   USED   - has a simple trigger below (and a label shown on Discord)
-//   IDLE   - plays in the idle shuffle after Claude finishes
+//   LABEL  - used: has a simple trigger below, and the text shown on Discord
+//   IDLE   - plays in the idle shuffle after Claude finishes, with its own text
 //   HIDDEN - doesn't fit anything, never shown
 const path = require('path');
 
@@ -725,16 +738,25 @@ const LABEL = {
   'agent-report': 'Subagent reporting back', agent: 'Subagent working', agents: 'Running subagents', 'agent-merge': 'Merging subagent results', ask: 'Asking you a question', permission: 'Waiting for permission',
   // problems
   'tool-failure': 'Tool failed', 'stop-failure': 'Hit an error', overloaded: 'API overloaded',
-  'limit-5h': 'Hit the usage limit', 'limit-api-cost': 'Hit the spending limit', cwd: 'Changing folders',
+  'limit-5h': 'Hit the usage limit', 'limit-7d': 'Hit the weekly limit', 'limit-api-cost': 'Hit the spending limit', cwd: 'Changing folders',
 };
 
-const IDLE = [
-  'idle', 'idle-book', 'idle-chat', 'idle-coffee', 'idle-doze', 'idle-fall', 'idle-heart', 'idle-juggle', 'idle-look',
-  'idle-swag', 'idle-walk', 'idle-yawn',
-  'radio', 'dj', 'disco',                                                             // music
-  'sunny', 'partly-cloudy', 'cloudy', 'rain', 'snow', 'thunder', 'hurricane',          // weather
-  'celebrate', 'teammate-idle',
-];
+const IDLE = {
+  idle: 'Idle', 'idle-book': 'Idle, reading a book', 'idle-chat': 'Idle, chatting with a friend', 'idle-coffee': 'Idle, with a coffee',
+  'idle-doze': 'Idle, dozing off', 'idle-fall': 'Idle, falling from the sky', 'idle-heart': 'Idle, feeling the love',
+  'idle-juggle': 'Idle, juggling', 'idle-look': 'Idle, looking around', 'idle-swag': 'Idle, with swag',
+  'idle-walk': 'Idle, taking a walk', 'idle-yawn': 'Idle, yawning',
+  radio: 'Idle, listening to the radio', dj: 'Idle, DJing', disco: 'Idle, dancing at the disco',
+  sunny: 'Idle, out in the sun', 'partly-cloudy': 'Idle, under a few clouds', cloudy: 'Idle, under grey clouds', rain: 'Idle, out in the rain',
+  snow: 'Idle, out in the snow', thunder: 'Idle, in a thunderstorm', hurricane: 'Idle, near a tornado', // the art is a tornado
+  celebrate: 'Idle, celebrating', 'teammate-idle': 'Idle, watching the team',
+};
+// What idle Clawd does instead around New Year: on December 31 count down to midnight, on January 1 fireworks.
+function newYear(now) {
+  const day = `${now.getMonth() + 1}/${now.getDate()}`;
+  if (day === '12/31') return { text: 'Waiting for the New Year', end: +new Date(now.getFullYear() + 1, 0, 1) };
+  if (day === '1/1') return { text: 'Happy New Year!', img: 'celebrate-3' };
+}
 
 const HIDDEN = [
   'effort-low', 'effort-medium', 'effort-high', 'effort-xhigh', 'effort-max', 'effort-adaptive', 'effort-ultrathink',
@@ -742,7 +764,7 @@ const HIDDEN = [
   'context-empty', 'context-quarter', 'context-half', 'context-three-quarters', 'context-full',
   'multitasking', 'handoff', 'ide-connected',
   'right', 'sorry', 'great-question', 'lets-look', 'proceed', 'thinking-aloud',
-  'crash', 'offline', 'limit-7d', 'new-mail', 'update-available',
+  'crash', 'offline', 'new-mail', 'update-available',
   'hello', 'session-end', 'prompt', 'voice-input', 'debug', 'learned', 'tutorial', 'legal', 'trading',
   'overworked', 'friday-deploy',
 ];
@@ -756,9 +778,10 @@ const BASH_RULES = [
   [new RegExp(`^(hyperfine|k6|wrk)\\b|^cargo bench\\b|^${PM} (run )?bench\\b`), 'benchmark'],
   [new RegExp(`^${PM} audit\\b|^(pip-audit|gitleaks|trufflehog|snyk|semgrep|bandit|trivy)\\b|^cargo audit\\b`), 'security'],
   [/^git (diff|show)\b|^gh pr (diff|view)\b/, 'code-review'],
-  [/^git commit\b/, 'git-commit'], [/^git push\b/, 'git-push'], [/^gh pr\b/, 'git-pr'], [/^gh (run|workflow)\b/, 'ci-pipeline'],
+  [/^git commit\b/, 'git-commit'], [/^git push\b/, 'git-push'], [/^gh pr create\b/, 'git-pr'], [/^gh (run|workflow|pr checks)\b/, 'ci-pipeline'],
   [/^git\b/, 'git'],
-  [new RegExp(`^(pytest|jest|vitest|mocha|phpunit|rspec|tox)\\b|^(go|cargo|dotnet|deno|bun) test\\b|^${PM} (run )?test(:\\S+)?\\b|^playwright test\\b|^make (test|check)\\b`), 'testing'],
+  // `pytest --version` or `node --check test.js` runs no tests.
+  [new RegExp(`^(?!.* --(version|help|check(?!\\S)|collect-only|no-run|list))((pytest|jest|vitest|mocha|phpunit|rspec|tox)\\b|(go|cargo|dotnet|deno|bun) test\\b|${PM} (run )?test(:\\S+)?\\b|playwright test\\b|make (test|check)\\b|node( --\\S+)* (--test\\b|(\\S*[\\\\/])?(tests?|\\S+\\.test)\\.[cm]?js\\b))`), 'testing'],
   [new RegExp(`^(eslint|prettier|ruff|flake8|pylint|biome|black|isort|mypy|pyright|gofmt|rustfmt|stylelint|rubocop)\\b|^cargo (clippy|fmt)\\b|^${PM} (run )?(lint|format)(:\\S+)?\\b`), 'lint'],
   [new RegExp(`^(vercel|netlify|wrangler)\\b|^(fly|firebase|serverless) deploy\\b|^railway up\\b|^terraform apply\\b|^kubectl apply\\b|^${PM} (run )?deploy\\b`), 'deploy'],
   [/^(docker|podman|kubectl|docker-compose|helm)\b/, 'container'],
@@ -767,15 +790,32 @@ const BASH_RULES = [
   [new RegExp(`^${PM} (i|install|add|ci)\\b|^(pip3?|uv|cargo|winget|brew|apt|apt-get|choco|composer|bundle) (install|add|require)\\b|^go get\\b|^dotnet restore\\b|^(wget|git clone)\\b`), 'download'],
   [/^(curl|invoke-restmethod|invoke-webrequest|irm|iwr)\b/, 'api-request'],
 ];
+const SHIP = ['git-commit', 'git-push', 'git-pr'], WEAK = ['git', 'code-review'];
+// Files read or written through the shell, and commands that say nothing by themselves.
+const READS = /^(cat|head|tail|sed -n|grep|rg|ls|find|wc|get-content|get-childitem|select-string)\b(?!.*(>|<<|\s-(delete|exec)))/;
+const WRITES = /^(cat|echo|printf)\b.*>|^sed\b.*\s-\w*i|^(set|add)-content\b/;
+const GLUE = /^$|^(cd|echo|sort|uniq|cut|pwd|true|set-location|(select|sort|where|measure)-object)\b(?!.*>)/;
+// Heredoc bodies, quoted text and harmless redirects (2>&1) go first, so `echo "a; git push"` doesn't count as a push.
+// A lone & ends a command the way ; does.
+const plain = cmd => cmd.replace(/((?<!<)<<-?\s*(['"]?)(\w+)\2[^\n]*)\n[\s\S]*?(\n\s*\3(?=\s|$)|$)/g, '$1')
+  .replace(/@(["'])\r?\n[\s\S]*?\n\1@|"(?:\\[\s\S]|[^"\\])*"|'[^']*'/g, '""') // "a \"b\" c" and PowerShell's @'...'@ too
+  .replace(/[&\d]?>+\s*(&\d|\/dev\/null|\$null)/g, '').replace(/(?<![&>])&(?![&>])/g, ';').trim();
 function bashState(cmd, bg) {
-  // Drop heredoc bodies and blank out quoted text first, so `echo "a; git push"` doesn't count as a push.
-  for (const raw of cmd.replace(/((?<!<)<<-?\s*(['"]?)(\w+)\2[^\n]*)\n[\s\S]*?(\n\s*\3(?=\s|$)|$)/g, '$1').replace(/"[^"]*"|'[^']*'/g, '""').split(/&&|\|\||[;|\n]/)) {
-    const seg = raw.trim().replace(/^(\w+=\S*\s+)+/, '').replace(/^(sudo|time|env|exec)\s+/, '')
+  let git; const rest = [];
+  for (const raw of plain(cmd).split(/&&|\|\||[;|\n]/)) {
+    const seg = raw.trim().replace(/^(if \(\$\?\)\s*)?[({]\s*/, '').replace(/^(\w+=\S*\s+)+/, '').replace(/^(sudo|time|env|exec|xargs)\s+/, '')
       .replace(/^\.\/|^\S*[\\/](?=\S+\s|\S+$)/, '').toLowerCase().replace(/^(\S+)\.(exe|cmd|bat)\b/, '$1').replace(RUNNER, '')
       .replace(/^git(\s+(-c\s+\S+|--\S+))+/, 'git'); // git -C dir -c key=value commit
-    for (const [re, state] of BASH_RULES) if (re.test(seg)) return state;
+    const hit = BASH_RULES.find(([re]) => re.test(seg))?.[1];
+    // `git add . && git commit && git push`: the last commit, push or PR in the line counts. Plain git and diffs give way to anything.
+    if (SHIP.includes(hit)) git = hit;
+    else if (WEAK.includes(hit)) git ||= hit;
+    else if (hit && !SHIP.includes(git)) return hit;
+    else if (!hit && !GLUE.test(seg)) rest.push(seg);
   }
-  return bg ? 'background-task' : 'bash';
+  if (git || bg) return git || 'background-task';
+  if (!rest.length || !rest.every(s => READS.test(s) || WRITES.test(s))) return 'bash';
+  return rest.some(s => WRITES.test(s)) ? 'writing' : 'reading';
 }
 
 // "0 failed" is a pass; "2 failed", "FAIL src/x" or "FAILED" are not.
@@ -801,6 +841,7 @@ const TOOLS = {
   Grep: 'reading', Glob: 'reading', LS: 'reading', WebSearch: 'search', WebFetch: 'web-fetch',
   Task: 'agent-spawn', Agent: 'agent-spawn', TodoWrite: 'todo-list', Skill: 'skills', AskUserQuestion: 'ask',
   EnterPlanMode: 'mode-plan', ExitPlanMode: 'mode-plan', CronCreate: 'scheduled-task', ScheduleWakeup: 'scheduled-task',
+  TaskCreate: 'todo-list', TaskUpdate: 'todo-list', mcp__ccd_turn__update_plan: 'todo-list', Workflow: 'agents',
 };
 function toolState(name = '', input = {}) {
   if (name === 'Bash' || name === 'PowerShell') return bashState(input.command || '', input.run_in_background);
@@ -829,7 +870,10 @@ function stateFor(e) {
     case 'PostToolUse': {
       if (e.tool_name !== 'Bash' && e.tool_name !== 'PowerShell') return 'thinking';
       const cmd = e.tool_input?.command || '';
-      if (bashState(cmd) === 'testing' && !e.tool_input.run_in_background && !testsFailed(e.tool_response)) return 'tests-pass';
+      // `npm test | tail -5` succeeds even when tests fail: a pipe, ; or || after the tests hides their result, so only a last command counts.
+      // Nor is there a result yet when the tests run on in the background (started there, or moved there when they take long).
+      if (bashState(plain(cmd).split(/\|\||[|;\n]/).pop()) === 'testing' && !e.tool_input.run_in_background
+        && !e.tool_response?.backgroundTaskId && !testsFailed(e.tool_response)) return 'tests-pass';
       if (/(^|&&|;)\s*git\b/.test(cmd) && /\bCONFLICT\b/.test(JSON.stringify(e.tool_response || ''))) return 'merge-conflict';
       return 'thinking';
     }
@@ -840,7 +884,8 @@ function stateFor(e) {
     case 'PreCompact': return e.trigger === 'auto' ? 'auto-compact' : 'compacting';
     case 'Interrupt': return e.reason === 'rewind' ? 'rewind' : 'interrupt';
     case 'Stop': return 'done';
-    case 'StopFailure': return { server_error: 'overloaded', rate_limit: 'limit-5h', billing_error: 'limit-api-cost' }[e.error] || 'stop-failure';
+    case 'StopFailure': if (e.error === 'rate_limit' && /weekly limit/i.test(e.last_assistant_message)) return 'limit-7d';
+      return { server_error: 'overloaded', rate_limit: 'limit-5h', billing_error: 'limit-api-cost' }[e.error] || 'stop-failure';
     case 'CwdChanged': return 'cwd';
     case 'PostModelSwitch': return 'model-switch';
     case 'SessionEnd': return 'quit';
@@ -881,12 +926,12 @@ function makeTracker() {
 }
 
 // States after which nothing more is coming (turn over, an error, a session just opened): the daemon goes idle after them.
-const SETTLES = ['done', 'idle', 'stop-failure', 'overloaded', 'limit-5h', 'limit-api-cost', 'session-start', 'resume', 'clear'];
+const SETTLES = ['done', 'idle', 'stop-failure', 'overloaded', 'limit-5h', 'limit-7d', 'limit-api-cost', 'session-start', 'resume', 'clear'];
 
-module.exports = { stateFor, LABEL, IDLE, HIDDEN, isHidden, makeTracker, SETTLES };
+module.exports = { stateFor, LABEL, IDLE, HIDDEN, isHidden, makeTracker, SETTLES, newYear };
 
 return module.exports; })();
-const COUNT = {"session-start":2,"resume":2,"clear":2,"done":2,"thinking":6,"night-owl":2,"interrupt":1,"compacting":4,"auto-compact":2,"model-switch":2,"fast-mode":2,"rewind":2,"login":2,"bash":12,"background-task":2,"git":4,"git-commit":2,"git-push":2,"git-pr":2,"merge-conflict":2,"ci-pipeline":2,"testing":2,"tests-pass":2,"lint":2,"build":2,"deploy":2,"container":2,"database":2,"download":2,"api-request":3,"benchmark":2,"security":2,"code-review":2,"reading":6,"docs-read":2,"pdf":2,"excel":2,"powerpoint":2,"video":2,"paste-image":2,"writing":11,"memory-write":2,"search":4,"web-fetch":2,"browser":16,"screenshot":2,"tools":2,"skills":2,"todo-list":2,"mode-plan":2,"scheduled-task":2,"agent-spawn":2,"agent-report":2,"agent":4,"agents":7,"agent-merge":2,"ask":4,"permission":2,"tool-failure":2,"stop-failure":2,"overloaded":2,"limit-5h":2,"limit-api-cost":2,"cwd":2}, TRY = [{"hook_event_name":"UserPromptSubmit","prompt":"hi"},{"hook_event_name":"PreToolUse","tool_name":"Edit","tool_input":{"file_path":"app.js"}},{"hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_path":"a.pdf"}},{"hook_event_name":"PreToolUse","tool_name":"WebSearch"},{"hook_event_name":"PreToolUse","tool_name":"Agent"},{"hook_event_name":"Stop"}];
+const COUNT = {"session-start":2,"resume":2,"clear":2,"done":2,"thinking":6,"night-owl":2,"interrupt":1,"compacting":4,"auto-compact":2,"model-switch":2,"fast-mode":2,"rewind":2,"login":2,"bash":12,"background-task":2,"git":4,"git-commit":2,"git-push":2,"git-pr":2,"merge-conflict":2,"ci-pipeline":2,"testing":2,"tests-pass":2,"lint":2,"build":2,"deploy":2,"container":2,"database":2,"download":2,"api-request":3,"benchmark":2,"security":2,"code-review":2,"reading":6,"docs-read":2,"pdf":2,"excel":2,"powerpoint":2,"video":2,"paste-image":2,"writing":11,"memory-write":2,"search":4,"web-fetch":2,"browser":16,"screenshot":2,"tools":2,"skills":2,"todo-list":2,"mode-plan":2,"scheduled-task":2,"agent-spawn":2,"agent-report":2,"agent":4,"agents":7,"agent-merge":2,"ask":4,"permission":2,"tool-failure":2,"stop-failure":2,"overloaded":2,"limit-5h":2,"limit-7d":2,"limit-api-cost":2,"cwd":2}, TRY = [{"hook_event_name":"UserPromptSubmit","prompt":"hi"},{"hook_event_name":"PreToolUse","tool_name":"Edit","tool_input":{"file_path":"app.js"}},{"hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_path":"a.pdf"}},{"hook_event_name":"PreToolUse","tool_name":"WebSearch"},{"hook_event_name":"PreToolUse","tool_name":"Agent"},{"hook_event_name":"Stop"}];
 function show(e) {
   const s = stateFor(e); trying = true; // the visitor is driving now: stop the example session
   art(img.parentElement, s + '-' + (1 + Math.floor(Math.random() * COUNT[s])));

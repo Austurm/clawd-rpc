@@ -8,7 +8,7 @@ Shows what Claude Code is doing on your Discord profile, with one of 129 pixel a
 
 ## How it works
 
-Claude Code runs a small hook on each action. The hook tells a background Node program what happened, and that program sets your Discord status: an animation from [`v3/`](v3/) plus a line like "Running tests". After a minute without activity it shuffles idle animations, and it clears when you close Claude Code. No dependencies, nothing to keep running yourself.
+Claude Code runs a small hook on each action. The hook tells a background Node program what happened, and that program sets your Discord status: an animation from [`v3/`](v3/) plus a line like "Running tests". After a minute without activity it shuffles idle animations, each with its own caption, and it clears when you close Claude Code. No dependencies, nothing to keep running yourself.
 
 ## Set it up
 
@@ -18,7 +18,13 @@ Claude Code runs a small hook on each action. The hook tells a background Node p
 - Claude Code installed and working.
 
 ### 1. Install it
-Open a terminal and run these two commands:
+Open a terminal and run:
+
+```
+claude plugin install clawd-rpc --marketplace Austurm/clawd-rpc
+```
+
+If your Claude Code is older than version 2.1.292, run these two instead:
 
 ```
 claude plugin marketplace add Austurm/clawd-rpc
@@ -30,7 +36,7 @@ claude plugin install clawd-rpc@clawd-rpc
 No `claude` command in your terminal, or want your own app name? Use the [manual install](#manual-install) instead. Use one or the other, not both.
 
 ### 2. Turn on activity sharing in Discord
-Go to **Settings → Activity Privacy** and turn on **Share your detected activities**.
+Go to **Settings → Activity Privacy** and turn on **Share my activity**. Some versions of Discord call it **Share your detected activities**.
 
 ### 3. Use Claude Code
 Start a Claude Code session. Clawd appears on your status within a few seconds. It changes with what Claude is doing:
@@ -38,8 +44,25 @@ Start a Claude Code session. Clawd appears on your status within a few seconds. 
 - Running commands, tests, git or installs
 - Subagents, tool failures, permission prompts
 - Thinking and finishing, then random idle animations after about a minute
+- On December 31, a countdown to midnight while idle, then fireworks
 
 When you close Claude Code, the status clears within a few seconds.
+
+## Who can see it
+
+Your friends, and people in the servers where you share your activity. While Claude works, what it's doing also shows under your name in member lists, so they can read "Running tests" without opening your profile. You choose who sees it in Discord, under **Settings → Activity Privacy**.
+
+Clawd sends Discord the animation, its short text, a time for the timer and its own process number. Your prompts, code, commands and file names stay on your computer: Clawd reads them there, only to pick the animation.
+
+## Updating
+
+```
+claude plugin update clawd-rpc@clawd-rpc
+```
+
+Then start a new Claude Code session. With the manual install, replace the files in your `app` folder with the new ones instead, and keep your own `config.json` if you changed it. The new version takes over with Claude's next action, and the timer starts again at 0.
+
+If you installed Clawd before December 23, 2026, that old version can't hand over yet. Close Claude Code completely once, then open it again: on Windows, also quit the Claude app in the tray; on Mac and Linux, wait 10 minutes without using Claude.
 
 ## Manual install
 

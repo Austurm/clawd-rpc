@@ -5,13 +5,13 @@ const { LABEL, IDLE, HIDDEN } = require('./states'), M = require('./manifest.jso
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const all = Object.keys(M).sort();
-const group = s => LABEL[s] ? 'used' : IDLE.includes(s) ? 'idle' : 'hidden';
+const group = s => LABEL[s] ? 'used' : IDLE[s] ? 'idle' : 'hidden';
 const GROUPS = {
   used: ['Used', 'Shows when Claude does something specific.'],
-  idle: ['Idle', 'Shuffled after Claude has been quiet for a minute.'],
+  idle: ['Idle', 'Shuffled after Claude has been quiet for a minute. On December 31 they count down to midnight, and on January 1 there are fireworks.'],
   hidden: ['Not shown', 'Don’t match anything Claude does, so they never appear.'],
 };
-const status = s => LABEL[s] || (group(s) === 'idle' ? 'Idle' : 'Never shown');
+const status = s => LABEL[s] || IDLE[s] || 'Never shown';
 const count = g => all.filter(s => group(s) === g).length;
 
 // An animation as a <picture>: visitors who ask for reduced motion get the still first frame instead of the GIF.
@@ -44,6 +44,8 @@ const TRY = [
 const filters = ['all', 'used', 'idle', 'hidden'].map(g =>
   `<button type="button" data-filter="${g}" aria-pressed="${g === 'used'}">${g === 'all' ? 'Everything' : GROUPS[g][0]} <span>${g === 'all' ? all.length : count(g)}</span></button>`).join('');
 
+const INSTALL = 'claude plugin install clawd-rpc --marketplace Austurm/clawd-rpc';
+
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -75,8 +77,11 @@ header{padding:64px 0 48px;display:grid;grid-template-columns:minmax(0,1.15fr) m
 h1{font:700 clamp(40px,6.4vw,76px)/1.02 Silkscreen,monospace;margin:0 0 20px;letter-spacing:-.01em}
 .lede{font-size:19px;max-width:34em;margin:0 0 24px;color:var(--text-2)}
 .lede strong{color:var(--text);font-weight:400}
-.cta{display:inline-block;background:var(--text);color:var(--page);text-decoration:none;font-weight:400;padding:12px 20px;border-radius:var(--r);transition:background-color .15s ease}
-.cta:hover{background:var(--text-2)}
+.install{display:flex;align-items:center;gap:12px;max-width:34em;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 16px}
+.install code{flex:1;min-width:0;font-size:15px;line-height:1.5}
+.install span{white-space:nowrap}
+.install button{font:inherit;font-size:16px;min-width:88px;background:var(--text);color:var(--page);border:0;border-radius:var(--r);padding:12px 16px;cursor:pointer;transition:background-color .15s ease}
+.install button:hover{background:var(--text-2)}
 .small{margin:16px 0 0;font-size:14px;color:var(--text-3)}
 
 /* The hero is one big Discord activity card, cycling through a real session. Depth from a hairline, not a shadow. */
@@ -136,8 +141,9 @@ picture{display:block}
   <div>
     <h1>Clawd on your Discord status</h1>
     <p class="lede">While you use <strong>Claude Code</strong>, your Discord profile shows what Claude is doing, with one of ${all.length} pixel animations. Below is every one of them and the text Discord shows next to it.</p>
-    <a class="cta" href="https://github.com/Austurm/clawd-rpc#set-it-up">Set it up on your Discord</a>
-    <p class="small">Free and open source. Needs the Discord desktop app and Node.js.</p>
+    <div class="install"><code id="command">${INSTALL.split(' ').map(w => `<span>${w}</span>`).join(' ')}</code><button type="button" id="copy">Copy</button></div>
+    <p class="small">Run it in a terminal, then start Claude Code. Free and open source. Needs Node.js and the Discord desktop app. <a href="https://github.com/Austurm/clawd-rpc#set-it-up">Setup guide and other ways to install</a></p>
+    <p class="sr-only" role="status" id="copy-said"></p>
   </div>
   <div>
   <div class="hero" role="group" aria-label="Example Discord status">
@@ -218,6 +224,15 @@ document.getElementById('grid').addEventListener('keydown', e => {
   e.preventDefault(); next.focus(); next.click();
 });
 apply();
+
+document.getElementById('copy').addEventListener('click', async e => {
+  const b = e.currentTarget, command = document.getElementById('command');
+  // No clipboard access (an old or locked-down browser): select the command, so the visitor can copy it.
+  try { await navigator.clipboard.writeText(command.textContent); b.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren(command); b.textContent = 'Selected'; }
+  document.getElementById('copy-said').textContent = b.textContent;
+  setTimeout(() => { b.textContent = 'Copy'; document.getElementById('copy-said').textContent = ''; }, 2000);
+});
 
 // Hero: step through a session every 4 seconds, like the real status. Holds still while paused.
 const HERO = ${JSON.stringify(HERO)};
