@@ -2,7 +2,7 @@
 
 Shows what Claude Code is doing on your Discord profile, with one of 129 pixel animations of Clawd.
 
-![A Discord status card cycling through Thinking, Reading files, Running tests, Tests passing, Pushing and Finished a task](assets/banner.gif)
+<img src="assets/banner.gif" width="504" alt="A Discord status card cycling through Starting a session, Thinking, Reading files, Writing code, Running tests, Tests passing, Committing, Pushing, Finished a task and Idle, taking a walk">
 
 [Set it up](#set-it-up) or [try it in your browser](https://austurm.github.io/clawd-rpc/) first, with every animation and when it shows.
 
